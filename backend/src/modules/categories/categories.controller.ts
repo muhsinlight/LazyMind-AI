@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryRuleDto, UpdateCategoryRuleDto } from './dto/index.js';
 
@@ -17,10 +25,7 @@ export class CategoriesController {
   }
 
   @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateCategoryRuleDto,
-  ) {
+  async update(@Param('id') id: string, @Body() dto: UpdateCategoryRuleDto) {
     return this.categoriesService.update(id, dto);
   }
 

@@ -4,14 +4,19 @@ import * as schema from '../../drizzle/schema.js';
 import { eq, and, gte, lte, desc, count } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { GenerateReportDto, ReportResponseDto } from './dto/index.js';
-import { AppException, ErrorCode, Mapper, GeminiService } from '../../common/index.js';
+import {
+  AppException,
+  ErrorCode,
+  Mapper,
+  GeminiService,
+} from '../../common/index.js';
 
 @Injectable()
 export class ReportsService {
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
     private readonly geminiService: GeminiService,
-  ) { }
+  ) {}
 
   async generate(userId: string, userName: string, dto: GenerateReportDto) {
     const now = new Date();
@@ -24,7 +29,11 @@ export class ReportsService {
     } else {
       switch (dto.reportType) {
         case 'daily':
-          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          startDate = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+          );
           break;
         case 'weekly':
           startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -67,12 +76,15 @@ export class ReportsService {
     );
 
     // Save report to DB
-    const [report] = await this.db.insert(schema.reports).values({
-      userId,
-      reportType: dto.reportType,
-      reportText: aiResult.reportText,
-      reportData: aiResult.reportData,
-    }).returning();
+    const [report] = await this.db
+      .insert(schema.reports)
+      .values({
+        userId,
+        reportType: dto.reportType,
+        reportText: aiResult.reportText,
+        reportData: aiResult.reportData,
+      })
+      .returning();
 
     return Mapper.toDto(ReportResponseDto, report);
   }

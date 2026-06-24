@@ -41,7 +41,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         message = exception.message;
       }
 
-      if (statusCode === HttpStatus.BAD_REQUEST && typeof res === 'object' && Array.isArray((res as any).message)) {
+      if (
+        statusCode === HttpStatus.BAD_REQUEST &&
+        typeof res === 'object' &&
+        Array.isArray((res as any).message)
+      ) {
         errorCode = ErrorCode.VAL_INVALID_INPUT;
         details = (res as any).message;
         message = 'Girdi verileri doğrulanamadı';

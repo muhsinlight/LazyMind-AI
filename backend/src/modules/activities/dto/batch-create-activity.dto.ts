@@ -1,4 +1,9 @@
-import { IsArray, ValidateNested, ArrayMaxSize, ArrayMinSize } from 'class-validator';
+import {
+  IsArray,
+  ValidateNested,
+  ArrayMaxSize,
+  ArrayMinSize,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateActivityDto } from './create-activity.dto.js';
 

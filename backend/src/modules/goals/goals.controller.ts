@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { GoalsService } from './goals.service.js';
 import { CreateGoalDto, UpdateGoalDto } from './dto/index.js';
 import { CurrentUser } from '../../common/index.js';
@@ -8,10 +17,7 @@ export class GoalsController {
   constructor(private readonly goalsService: GoalsService) {}
 
   @Post()
-  async create(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CreateGoalDto,
-  ) {
+  async create(@CurrentUser('id') userId: string, @Body() dto: CreateGoalDto) {
     return this.goalsService.create(userId, dto);
   }
 
@@ -25,10 +31,7 @@ export class GoalsController {
   }
 
   @Get(':id')
-  async findOne(
-    @CurrentUser('id') userId: string,
-    @Param('id') id: string,
-  ) {
+  async findOne(@CurrentUser('id') userId: string, @Param('id') id: string) {
     return this.goalsService.findOne(userId, id);
   }
 
@@ -42,10 +45,7 @@ export class GoalsController {
   }
 
   @Delete(':id')
-  async remove(
-    @CurrentUser('id') userId: string,
-    @Param('id') id: string,
-  ) {
+  async remove(@CurrentUser('id') userId: string, @Param('id') id: string) {
     return this.goalsService.remove(userId, id);
   }
 }

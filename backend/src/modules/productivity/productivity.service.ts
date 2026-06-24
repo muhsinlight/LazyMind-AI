@@ -1,35 +1,10 @@
 import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, and, gte, lte, desc, sum } from 'drizzle-orm';
+import { eq, and, gte, lte, desc, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ScoreResponseDto } from './dto/index.js';
 import { AppException, ErrorCode, Mapper } from '../../common/index.js';
-
-// Category weights for productivity scoring
-const CATEGORY_WEIGHTS: Record<string, number> = {
-  'development': 1.0,
-  'geliştirme': 1.0,
-  'coding': 1.0,
-  'design': 0.9,
-  'tasarım': 0.9,
-  'research': 0.8,
-  'araştırma': 0.8,
-  'communication': 0.5,
-  'iletişim': 0.5,
-  'meeting': 0.4,
-  'toplantı': 0.4,
-  'browsing': 0.2,
-  'gezinme': 0.2,
-  'social_media': -0.5,
-  'sosyal_medya': -0.5,
-  'entertainment': -0.8,
-  'eğlence': -0.8,
-  'gaming': -1.0,
-  'oyun': -1.0,
-};
-
-const DEFAULT_WEIGHT = 0.0;
 
 @Injectable()
 export class ProductivityService {
@@ -41,10 +16,13 @@ export class ProductivityService {
 
   async calculateScore(userId: string, dateStr?: string) {
     const targetDate = dateStr ? new Date(dateStr) : new Date();
-    const dayStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+    const dayStart = new Date(
+      targetDate.getFullYear(),
+      targetDate.getMonth(),
+      targetDate.getDate(),
+    );
     const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
-    // Fetch day's activities
     const activities = await this.db
       .select()
       .from(schema.activities)
@@ -64,14 +42,36 @@ export class ProductivityService {
       );
     }
 
-    // Calculate weighted score
+    const dbDefaults = await this.db
+      .select()
+      .from(schema.userCategoryWeights)
+      .where(sql`${schema.userCategoryWeights.userId} IS NULL`);
+
+    const defaultWeights: Record<string, number> = {};
+    for (const w of dbDefaults) {
+      defaultWeights[w.category.toLowerCase()] = w.weight;
+    }
+
+    const customWeightsList = await this.db
+      .select()
+      .from(schema.userCategoryWeights)
+      .where(eq(schema.userCategoryWeights.userId, userId));
+
+    const customWeights: Record<string, number> = {};
+    for (const w of customWeightsList) {
+      customWeights[w.category.toLowerCase()] = w.weight;
+    }
+
     let weightedSum = 0;
     let totalDuration = 0;
-    const categoryBreakdown: Record<string, { duration: number; weight: number }> = {};
+    const categoryBreakdown: Record<
+      string,
+      { duration: number; weight: number }
+    > = {};
 
     for (const activity of activities) {
       const cat = (activity.category || 'uncategorized').toLowerCase();
-      const weight = CATEGORY_WEIGHTS[cat] ?? DEFAULT_WEIGHT;
+      const weight = customWeights[cat] ?? defaultWeights[cat] ?? 0.0;
 
       weightedSum += activity.duration * weight;
       totalDuration += activity.duration;
@@ -82,8 +82,6 @@ export class ProductivityService {
       categoryBreakdown[cat].duration += activity.duration;
     }
 
-    // Normalize to 0-100 scale
-    // raw range is -1 to +1, map to 0-100
     const rawScore = totalDuration > 0 ? weightedSum / totalDuration : 0;
     const score = Math.round(Math.min(100, Math.max(0, (rawScore + 1) * 50)));
 
@@ -94,7 +92,6 @@ export class ProductivityService {
       rawScore: parseFloat(rawScore.toFixed(3)),
     };
 
-    // Upsert: insert or update if score for this date already exists
     const existing = await this.db.query.productivityScores.findFirst({
       where: and(
         eq(schema.productivityScores.userId, userId),
@@ -112,12 +109,15 @@ export class ProductivityService {
         .where(eq(schema.productivityScores.id, existing.id))
         .returning();
     } else {
-      [result] = await this.db.insert(schema.productivityScores).values({
-        userId,
-        score,
-        date: dayStart,
-        breakdown,
-      }).returning();
+      [result] = await this.db
+        .insert(schema.productivityScores)
+        .values({
+          userId,
+          score,
+          date: dayStart,
+          breakdown,
+        })
+        .returning();
     }
 
     return Mapper.toDto(ScoreResponseDto, result);
@@ -157,5 +157,81 @@ export class ProductivityService {
     }
 
     return Mapper.toDto(ScoreResponseDto, score);
+  }
+
+  async getWeights(userId: string) {
+    const dbDefaults = await this.db
+      .select()
+      .from(schema.userCategoryWeights)
+      .where(sql`${schema.userCategoryWeights.userId} IS NULL`);
+
+    const defaultWeights: Record<string, number> = {};
+    for (const w of dbDefaults) {
+      defaultWeights[w.category.toLowerCase()] = w.weight;
+    }
+
+    const customWeightsList = await this.db
+      .select()
+      .from(schema.userCategoryWeights)
+      .where(eq(schema.userCategoryWeights.userId, userId));
+
+    const customWeights: Record<string, number> = {};
+    for (const w of customWeightsList) {
+      customWeights[w.category.toLowerCase()] = w.weight;
+    }
+
+    const mergedWeights: Record<string, { weight: number; isCustom: boolean }> =
+      {};
+
+    for (const [cat, defaultWeight] of Object.entries(defaultWeights)) {
+      mergedWeights[cat] = {
+        weight: customWeights[cat] ?? defaultWeight,
+        isCustom: cat in customWeights,
+      };
+    }
+
+    for (const [cat, customWeight] of Object.entries(customWeights)) {
+      if (!(cat in mergedWeights)) {
+        mergedWeights[cat] = {
+          weight: customWeight,
+          isCustom: true,
+        };
+      }
+    }
+
+    return mergedWeights;
+  }
+
+  async updateWeights(userId: string, weights: Record<string, number>) {
+    const results = [];
+    for (const [category, weight] of Object.entries(weights)) {
+      const catLower = category.toLowerCase();
+      const existing = await this.db.query.userCategoryWeights.findFirst({
+        where: and(
+          eq(schema.userCategoryWeights.userId, userId),
+          eq(schema.userCategoryWeights.category, catLower),
+        ),
+      });
+
+      let result;
+      if (existing) {
+        [result] = await this.db
+          .update(schema.userCategoryWeights)
+          .set({ weight })
+          .where(eq(schema.userCategoryWeights.id, existing.id))
+          .returning();
+      } else {
+        [result] = await this.db
+          .insert(schema.userCategoryWeights)
+          .values({
+            userId,
+            category: catLower,
+            weight,
+          })
+          .returning();
+      }
+      results.push(result);
+    }
+    return { success: true, updatedCount: results.length };
   }
 }

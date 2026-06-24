@@ -31,10 +31,7 @@ export class ReportsController {
   }
 
   @Get(':id')
-  async findOne(
-    @CurrentUser('id') userId: string,
-    @Param('id') id: string,
-  ) {
+  async findOne(@CurrentUser('id') userId: string, @Param('id') id: string) {
     return this.reportsService.findOne(userId, id);
   }
 }

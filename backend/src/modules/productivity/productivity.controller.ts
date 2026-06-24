@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Query } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Query } from '@nestjs/common';
 import { ProductivityService } from './productivity.service.js';
-import { CalculateScoreDto } from './dto/index.js';
+import { CalculateScoreDto, UpdateWeightsDto } from './dto/index.js';
 import { CurrentUser } from '../../common/index.js';
 
 @Controller('productivity')
@@ -25,9 +25,20 @@ export class ProductivityController {
   }
 
   @Get('today')
-  async getToday(
-    @CurrentUser('id') userId: string,
-  ) {
+  async getToday(@CurrentUser('id') userId: string) {
     return this.productivityService.getToday(userId);
+  }
+
+  @Get('weights')
+  async getWeights(@CurrentUser('id') userId: string) {
+    return this.productivityService.getWeights(userId);
+  }
+
+  @Put('weights')
+  async updateWeights(
+    @CurrentUser('id') userId: string,
+    @Body() dto: UpdateWeightsDto,
+  ) {
+    return this.productivityService.updateWeights(userId, dto.weights);
   }
 }

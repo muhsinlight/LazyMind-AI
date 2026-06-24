@@ -5,7 +5,14 @@ import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { RegisterDto, LoginDto } from './dto/auth.dto.js';
 import { UserDto } from './dto/user.dto.js';
-import { HashHelper, TokenHelper, AuthException, ErrorCode, EventService, Mapper } from '../../common/index.js';
+import {
+  HashHelper,
+  TokenHelper,
+  AuthException,
+  ErrorCode,
+  EventService,
+  Mapper,
+} from '../../common/index.js';
 
 @Injectable()
 export class AuthService {
@@ -15,9 +22,7 @@ export class AuthService {
     private readonly eventService: EventService,
   ) {}
 
-  
   async register(dto: RegisterDto) {
-    
     const existingUser = await this.db.query.users.findFirst({
       where: eq(schema.users.email, dto.email),
     });
@@ -30,27 +35,25 @@ export class AuthService {
       );
     }
 
-    
     const passwordHash = await HashHelper.hashPassword(dto.password);
 
-    
-    const [user] = await this.db.insert(schema.users).values({
-      email: dto.email,
-      name: dto.name,
-      passwordHash,
-    }).returning();
+    const [user] = await this.db
+      .insert(schema.users)
+      .values({
+        email: dto.email,
+        name: dto.name,
+        passwordHash,
+      })
+      .returning();
 
-    
     const tokens = await this.tokenHelper.generateTokens(user.id, user.email);
 
-    
     this.eventService.emit('user.registered', {
       id: user.id,
       email: user.email,
       name: user.name,
     });
 
-    
     const mappedUser = Mapper.toDto(UserDto, user);
 
     return {
@@ -59,7 +62,6 @@ export class AuthService {
     };
   }
 
-  
   async login(dto: LoginDto) {
     const user = await this.db.query.users.findFirst({
       where: eq(schema.users.email, dto.email),
@@ -73,7 +75,10 @@ export class AuthService {
       );
     }
 
-    const isPasswordValid = await HashHelper.comparePassword(dto.password, user.passwordHash);
+    const isPasswordValid = await HashHelper.comparePassword(
+      dto.password,
+      user.passwordHash,
+    );
 
     if (!isPasswordValid) {
       throw new AuthException(
@@ -85,7 +90,6 @@ export class AuthService {
 
     const tokens = await this.tokenHelper.generateTokens(user.id, user.email);
 
-    
     const mappedUser = Mapper.toDto(UserDto, user);
 
     return {
@@ -94,10 +98,14 @@ export class AuthService {
     };
   }
 
-  
   async refreshToken(refreshToken: string) {
     try {
-      const payload = await this.tokenHelper.verifyRefreshToken(refreshToken);
+      const payload = (await this.tokenHelper.verifyRefreshToken(
+        refreshToken,
+      )) as {
+        sub: string;
+        email: string;
+      };
 
       const user = await this.db.query.users.findFirst({
         where: eq(schema.users.id, payload.sub),

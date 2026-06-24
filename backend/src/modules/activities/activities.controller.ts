@@ -1,6 +1,18 @@
-import { Controller, Get, Post, Delete, Body, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { ActivitiesService } from './activities.service.js';
-import { CreateActivityDto, BatchCreateActivityDto, QueryActivityDto } from './dto/index.js';
+import {
+  CreateActivityDto,
+  BatchCreateActivityDto,
+  QueryActivityDto,
+} from './dto/index.js';
 import { CurrentUser } from '../../common/index.js';
 
 @Controller('activities')
@@ -41,18 +53,12 @@ export class ActivitiesController {
   }
 
   @Get(':id')
-  async findOne(
-    @CurrentUser('id') userId: string,
-    @Param('id') id: string,
-  ) {
+  async findOne(@CurrentUser('id') userId: string, @Param('id') id: string) {
     return this.activitiesService.findOne(userId, id);
   }
 
   @Delete(':id')
-  async remove(
-    @CurrentUser('id') userId: string,
-    @Param('id') id: string,
-  ) {
+  async remove(@CurrentUser('id') userId: string, @Param('id') id: string) {
     return this.activitiesService.remove(userId, id);
   }
 }
