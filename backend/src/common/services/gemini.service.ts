@@ -24,7 +24,8 @@ export class GeminiService {
 
   constructor(private readonly configService: ConfigService) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY')!;
-    this.modelName = this.configService.get<string>('GEMINI_MODEL') || 'gemini-2.5-flash';
+    this.modelName =
+      this.configService.get<string>('GEMINI_MODEL') || 'gemini-2.5-flash';
     this.genAI = new GoogleGenerativeAI(apiKey);
   }
 
@@ -73,7 +74,9 @@ Sadece JSON döndür, başka bir şey ekleme.`;
       // Parse JSON from response
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        this.logger.warn('Gemini response could not be parsed as JSON, using raw text');
+        this.logger.warn(
+          'Gemini response could not be parsed as JSON, using raw text',
+        );
         return {
           reportText: text,
           reportData: { raw: true, totalHours },

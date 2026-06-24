@@ -9,7 +9,10 @@ export class TokenHelper {
     private readonly configService: ConfigService,
   ) {}
 
-  async generateTokens(userId: string, email: string): Promise<{ accessToken: string; refreshToken: string }> {
+  async generateTokens(
+    userId: string,
+    email: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
     const payload = { sub: userId, email };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -19,7 +22,9 @@ export class TokenHelper {
       }),
       this.jwtService.signAsync(payload, {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET')!,
-        expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRES_IN')! as any,
+        expiresIn: this.configService.get<string>(
+          'JWT_REFRESH_EXPIRES_IN',
+        )! as any,
       }),
     ]);
 

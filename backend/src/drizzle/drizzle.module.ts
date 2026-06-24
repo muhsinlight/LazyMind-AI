@@ -15,7 +15,9 @@ export const DRIZZLE_DB = 'DRIZZLE_DB';
       useFactory: (configService: ConfigService) => {
         const connectionString = configService.get<string>('DATABASE_URL');
         if (!connectionString) {
-          throw new Error('DATABASE_URL is not defined in environment variables');
+          throw new Error(
+            'DATABASE_URL is not defined in environment variables',
+          );
         }
         const pool = new pg.Pool({
           connectionString,

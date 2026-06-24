@@ -14,7 +14,6 @@ import { JwtAuthGuard } from './common/guards/index.js';
 
 @Module({
   imports: [
-
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
@@ -31,7 +30,6 @@ import { JwtAuthGuard } from './common/guards/index.js';
     ReportsModule,
     ProductivityModule,
     CategoriesModule,
-
   ],
   providers: [
     {

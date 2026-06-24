@@ -18,11 +18,9 @@ async function bootstrap() {
     credentials: true,
   });
 
-  
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
 
-  
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

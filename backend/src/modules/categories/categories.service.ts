@@ -1,9 +1,13 @@
 import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, ilike } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { CreateCategoryRuleDto, UpdateCategoryRuleDto, CategoryRuleResponseDto } from './dto/index.js';
+import {
+  CreateCategoryRuleDto,
+  UpdateCategoryRuleDto,
+  CategoryRuleResponseDto,
+} from './dto/index.js';
 import { AppException, ErrorCode, Mapper } from '../../common/index.js';
 
 @Injectable()
@@ -12,7 +16,7 @@ export class CategoriesService {
 
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
-  ) { }
+  ) {}
 
   async create(dto: CreateCategoryRuleDto) {
     const existing = await this.db.query.categoryRules.findFirst({
@@ -27,11 +31,14 @@ export class CategoriesService {
       );
     }
 
-    const [rule] = await this.db.insert(schema.categoryRules).values({
-      pattern: dto.pattern,
-      category: dto.category,
-      source: dto.source || 'manual',
-    }).returning();
+    const [rule] = await this.db
+      .insert(schema.categoryRules)
+      .values({
+        pattern: dto.pattern,
+        category: dto.category,
+        source: dto.source || 'manual',
+      })
+      .returning();
 
     return Mapper.toDto(CategoryRuleResponseDto, rule);
   }
@@ -98,7 +105,9 @@ export class CategoriesService {
       );
     }
 
-    await this.db.delete(schema.categoryRules).where(eq(schema.categoryRules.id, id));
+    await this.db
+      .delete(schema.categoryRules)
+      .where(eq(schema.categoryRules.id, id));
 
     return { deleted: true };
   }
@@ -108,9 +117,7 @@ export class CategoriesService {
    * Returns the category if a matching pattern is found, null otherwise.
    */
   async categorize(appName: string): Promise<string | null> {
-    const rules = await this.db
-      .select()
-      .from(schema.categoryRules);
+    const rules = await this.db.select().from(schema.categoryRules);
 
     for (const rule of rules) {
       const pattern = rule.pattern.toLowerCase();

@@ -13,13 +13,16 @@ export class GoalsService {
   ) {}
 
   async create(userId: string, dto: CreateGoalDto) {
-    const [goal] = await this.db.insert(schema.goals).values({
-      userId,
-      goalType: dto.goalType,
-      targetApp: dto.targetApp || null,
-      category: dto.category || null,
-      targetValue: dto.targetValue,
-    }).returning();
+    const [goal] = await this.db
+      .insert(schema.goals)
+      .values({
+        userId,
+        goalType: dto.goalType,
+        targetApp: dto.targetApp || null,
+        category: dto.category || null,
+        targetValue: dto.targetValue,
+      })
+      .returning();
 
     return Mapper.toDto(GoalResponseDto, goal);
   }

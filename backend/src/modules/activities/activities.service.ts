@@ -3,25 +3,33 @@ import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
 import { eq, and, gte, lte, sql, desc, sum, count } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { CreateActivityDto, BatchCreateActivityDto, QueryActivityDto, ActivityResponseDto } from './dto/index.js';
+import {
+  CreateActivityDto,
+  BatchCreateActivityDto,
+  QueryActivityDto,
+  ActivityResponseDto,
+} from './dto/index.js';
 import { AppException, ErrorCode, Mapper } from '../../common/index.js';
 
 @Injectable()
 export class ActivitiesService {
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
-  ) { }
+  ) {}
 
   async create(userId: string, dto: CreateActivityDto) {
-    const [activity] = await this.db.insert(schema.activities).values({
-      userId,
-      appName: dto.appName,
-      windowTitle: dto.windowTitle,
-      category: dto.category || null,
-      startTime: new Date(dto.startTime),
-      endTime: dto.endTime ? new Date(dto.endTime) : null,
-      duration: dto.duration,
-    }).returning();
+    const [activity] = await this.db
+      .insert(schema.activities)
+      .values({
+        userId,
+        appName: dto.appName,
+        windowTitle: dto.windowTitle,
+        category: dto.category || null,
+        startTime: new Date(dto.startTime),
+        endTime: dto.endTime ? new Date(dto.endTime) : null,
+        duration: dto.duration,
+      })
+      .returning();
 
     return Mapper.toDto(ActivityResponseDto, activity);
   }
@@ -37,7 +45,10 @@ export class ActivitiesService {
       duration: a.duration,
     }));
 
-    const inserted = await this.db.insert(schema.activities).values(values).returning();
+    const inserted = await this.db
+      .insert(schema.activities)
+      .values(values)
+      .returning();
 
     return {
       count: inserted.length,
@@ -53,10 +64,14 @@ export class ActivitiesService {
     const conditions = [eq(schema.activities.userId, userId)];
 
     if (query.startDate) {
-      conditions.push(gte(schema.activities.startTime, new Date(query.startDate)));
+      conditions.push(
+        gte(schema.activities.startTime, new Date(query.startDate)),
+      );
     }
     if (query.endDate) {
-      conditions.push(lte(schema.activities.startTime, new Date(query.endDate)));
+      conditions.push(
+        lte(schema.activities.startTime, new Date(query.endDate)),
+      );
     }
     if (query.category) {
       conditions.push(eq(schema.activities.category, query.category));
@@ -142,7 +157,10 @@ export class ActivitiesService {
 
   async findOne(userId: string, id: string) {
     const activity = await this.db.query.activities.findFirst({
-      where: and(eq(schema.activities.id, id), eq(schema.activities.userId, userId)),
+      where: and(
+        eq(schema.activities.id, id),
+        eq(schema.activities.userId, userId),
+      ),
     });
 
     if (!activity) {
@@ -158,7 +176,10 @@ export class ActivitiesService {
 
   async remove(userId: string, id: string) {
     const activity = await this.db.query.activities.findFirst({
-      where: and(eq(schema.activities.id, id), eq(schema.activities.userId, userId)),
+      where: and(
+        eq(schema.activities.id, id),
+        eq(schema.activities.userId, userId),
+      ),
     });
 
     if (!activity) {
