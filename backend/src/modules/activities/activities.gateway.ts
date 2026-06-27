@@ -46,10 +46,16 @@ export class ActivitiesGateway
   async handleConnection(client: Socket) {
     const authSocket = client as AuthenticatedSocket;
     try {
-      let token = authSocket.handshake.headers['authorization'];
-      if (token && token.startsWith('Bearer ')) {
-        token = token.slice(7);
-      } else {
+      let token = authSocket.handshake.auth?.token;
+
+      if (!token) {
+        const authHeader = authSocket.handshake.headers['authorization'];
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+          token = authHeader.slice(7);
+        }
+      }
+
+      if (!token) {
         token = authSocket.handshake.query['token'] as string;
       }
 

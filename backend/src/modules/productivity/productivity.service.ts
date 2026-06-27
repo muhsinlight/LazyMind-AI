@@ -153,7 +153,11 @@ export class ProductivityService {
     });
 
     if (!score) {
-      return { score: null, message: 'Bugün için henüz puan hesaplanmamış' };
+      try {
+        return await this.calculateScore(userId, dayStart.toISOString());
+      } catch {
+        return { score: null, message: 'Bugün için henüz puan hesaplanmamış' };
+      }
     }
 
     return Mapper.toDto(ScoreResponseDto, score);
