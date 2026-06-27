@@ -20,7 +20,6 @@ export default function ReportsPage() {
 
   return (
     <DashboardLayout>
-      {/* Header */}
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
           Yapay Zeka Raporları ✨

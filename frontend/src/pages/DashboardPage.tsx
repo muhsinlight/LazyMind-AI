@@ -16,7 +16,6 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout>
-      {/* Header */}
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
           {greeting}, {user?.name?.split(' ')[0] || 'Kullanıcı'} 👋
@@ -46,8 +45,6 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-
-      {/* Category chart */}
       <div className="mt-6">
         <CategoryChart
           activities={activities ?? []}

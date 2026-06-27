@@ -148,7 +148,7 @@ export class AuthService {
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     this.resetCodes.set(email.toLowerCase(), {
       code,
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 mins
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000),
     });
 
     this.logger.warn(`==================================================`);
@@ -158,7 +158,7 @@ export class AuthService {
     return {
       success: true,
       message: 'Şifre sıfırlama kodu oluşturuldu (Konsolu kontrol edin).',
-      code: code, // For easy development copy/paste in frontend
+      code: code,
     };
   }
 

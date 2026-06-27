@@ -64,8 +64,6 @@ export class CategoriesService {
         HttpStatus.NOT_FOUND,
       );
     }
-
-    // Check pattern uniqueness if updating pattern
     if (dto.pattern && dto.pattern !== existing.pattern) {
       const duplicate = await this.db.query.categoryRules.findFirst({
         where: eq(schema.categoryRules.pattern, dto.pattern),
@@ -111,19 +109,12 @@ export class CategoriesService {
 
     return { deleted: true };
   }
-
-  /**
-   * Match an app name against category rules.
-   * Returns the category if a matching pattern is found, null otherwise.
-   */
   async categorize(appName: string): Promise<string | null> {
     const rules = await this.db.select().from(schema.categoryRules);
 
     for (const rule of rules) {
       const pattern = rule.pattern.toLowerCase();
       const name = appName.toLowerCase();
-
-      // Support simple wildcard matching
       if (pattern.includes('*')) {
         const regex = new RegExp('^' + pattern.replace(/\*/g, '.*') + '$', 'i');
         if (regex.test(name)) {

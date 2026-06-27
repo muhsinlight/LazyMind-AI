@@ -47,7 +47,6 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
             stroke="#E8DDD0"
             strokeWidth="8"
           />
-          {/* Progress circle */}
           <circle
             cx="64"
             cy="64"
@@ -61,7 +60,6 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
             className="transition-all duration-1000 ease-out"
           />
         </svg>
-        {/* Center text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className={`text-3xl font-display font-bold ${text}`}>
             {displayScore}%

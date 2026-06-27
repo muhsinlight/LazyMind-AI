@@ -3,8 +3,6 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
-
-// Manually load .env file to ensure DATABASE_URL is available
 try {
   const envPath = path.resolve(process.cwd(), '.env');
   if (fs.existsSync(envPath)) {

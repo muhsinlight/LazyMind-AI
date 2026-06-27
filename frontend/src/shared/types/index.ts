@@ -1,4 +1,4 @@
-// Shared TypeScript types matching the backend Drizzle schema
+
 
 export interface User {
   id: string;
@@ -75,8 +75,6 @@ export interface UserCategoryWeight {
   createdAt: string;
   updatedAt: string;
 }
-
-// API response wrappers
 export interface PaginatedResponse<T> {
   items: T[];
   meta: {

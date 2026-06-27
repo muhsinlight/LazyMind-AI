@@ -32,7 +32,6 @@ export function LiveTracker() {
   return (
     <div className="glass-card p-4">
       <div className="flex items-center gap-3">
-        {/* Status indicator */}
         <div
           className={`w-8 h-8 rounded-lg flex items-center justify-center ${
             isConnected ? 'bg-sage-100' : 'bg-warm-200'
@@ -64,8 +63,6 @@ export function LiveTracker() {
             </p>
           )}
         </div>
-
-        {/* Live dot */}
         {isConnected && (
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 bg-sage-500 rounded-full animate-pulse" />

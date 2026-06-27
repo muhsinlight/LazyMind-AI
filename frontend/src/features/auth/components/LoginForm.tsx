@@ -9,18 +9,14 @@ import { api } from '@/shared/lib/axios';
 
 export function LoginForm() {
   const [mode, setMode] = useState<'login' | 'forgot' | 'reset'>('login');
-  
-  // Forgot / Reset password state
   const [resetEmail, setResetEmail] = useState('');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  
+
   const [forgotError, setForgotError] = useState<string | null>(null);
   const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
   const [isForgotPending, setIsForgotPending] = useState(false);
-
-  // Standard Login form
   const {
     register,
     handleSubmit,
@@ -48,10 +44,10 @@ export function LoginForm() {
       const response = await api.post('/auth/forgot-password', { email: resetEmail });
       const msg = (response as any).message || 'Sıfırlama kodu gönderildi.';
       const code = (response as any).code;
-      
+
       if (code) {
         setForgotSuccess(`${msg} (Test Kodu: ${code})`);
-        setResetCode(code); // Pre-fill reset code for convenience in dev
+        setResetCode(code);
       } else {
         setForgotSuccess(msg);
       }
@@ -91,11 +87,10 @@ export function LoginForm() {
         newPassword,
       });
       setForgotSuccess('Şifreniz sıfırlandı! Giriş ekranına yönlendiriliyorsunuz...');
-      
+
       setTimeout(() => {
         setMode('login');
         setForgotSuccess(null);
-        // Clear form values
         setResetEmail('');
         setResetCode('');
         setNewPassword('');
@@ -111,8 +106,6 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-md mx-auto">
       <div className="glass-card p-8">
-        
-        {/* LOGIN MODE */}
         {mode === 'login' && (
           <>
             <div className="text-center mb-8">

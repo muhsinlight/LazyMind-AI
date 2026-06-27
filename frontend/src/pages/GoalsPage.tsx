@@ -11,7 +11,6 @@ export default function GoalsPage() {
 
   return (
     <DashboardLayout>
-      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-display font-semibold text-charcoal-500">
@@ -29,15 +28,11 @@ export default function GoalsPage() {
           Yeni Hedef
         </button>
       </div>
-
-      {/* Create form */}
       {showForm && (
         <div className="mb-6">
           <CreateGoalForm onClose={() => setShowForm(false)} />
         </div>
       )}
-
-      {/* Goals list */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3].map((i) => (

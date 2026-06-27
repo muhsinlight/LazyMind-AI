@@ -8,8 +8,6 @@ export const api = axios.create({
   },
   withCredentials: true,
 });
-
-// Request interceptor — attach JWT token to every request
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
   if (token) {
@@ -17,12 +15,8 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
-
-// Response interceptor — unwrap API response structure and handle 401
 api.interceptors.response.use(
   (response) => {
-    // If the response follows the backend's standard API response format,
-    // unwrap it to return the actual payload
     if (
       response.data &&
       typeof response.data === 'object' &&
@@ -38,8 +32,6 @@ api.interceptors.response.use(
       useAuthStore.getState().logout();
       window.location.href = '/login';
     }
-
-    // Use server error message if available
     const serverMessage = error.response?.data?.message;
     if (serverMessage) {
       error.message = serverMessage;

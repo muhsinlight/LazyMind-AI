@@ -16,8 +16,6 @@ interface HourlyChartProps {
 }
 function aggregateByHour(activities: Activity[]): HourlyData[] {
   const hourMap = new Map<number, number>();
-
-  // Initialize all hours 0-23
   for (let i = 0; i < 24; i++) {
     hourMap.set(i, 0);
   }
@@ -28,7 +26,7 @@ function aggregateByHour(activities: Activity[]): HourlyData[] {
   }
 
   return Array.from(hourMap.entries())
-    .filter(([h]) => h >= 6 && h <= 23) // Show 6AM - 11PM
+    .filter(([h]) => h >= 6 && h <= 23)
     .map(([hour, seconds]) => ({
       hour: `${hour.toString().padStart(2, '0')}:00`,
       minutes: Math.round(seconds / 60),

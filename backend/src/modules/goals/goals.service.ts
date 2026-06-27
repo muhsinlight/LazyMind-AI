@@ -60,7 +60,6 @@ export class GoalsService {
   }
 
   async update(userId: string, id: string, dto: UpdateGoalDto) {
-    // Check ownership
     const existing = await this.db.query.goals.findFirst({
       where: and(eq(schema.goals.id, id), eq(schema.goals.userId, userId)),
     });

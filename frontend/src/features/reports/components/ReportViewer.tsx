@@ -19,7 +19,6 @@ export function ReportViewer({ report }: ReportViewerProps) {
 
   return (
     <div className="glass-card p-6 space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-warm-200">
         <div className="w-10 h-10 bg-terra-100 rounded-xl flex items-center justify-center">
           <Sparkles className="w-5 h-5 text-terra-500" />
@@ -98,8 +97,6 @@ export function ReportViewer({ report }: ReportViewerProps) {
               </ul>
             </div>
           )}
-
-          {/* Suggestions */}
           {data.suggestions && data.suggestions.length > 0 && (
             <div className="bg-terra-50 rounded-xl p-4">
               <div className="flex items-center gap-2 mb-3">

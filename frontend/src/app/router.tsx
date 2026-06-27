@@ -1,16 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useAuthStore } from '@/features/auth/store/authStore';
-
-// Lazy-loaded pages
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
 const GoalsPage = lazy(() => import('@/pages/GoalsPage'));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
-
-// Loading fallback
 function PageLoader() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-warm-100">
@@ -21,15 +17,11 @@ function PageLoader() {
     </div>
   );
 }
-
-// Protected route guard
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
-
-// Guest-only route (redirect to dashboard if logged in)
 function GuestRoute({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   if (isAuthenticated) return <Navigate to="/" replace />;
@@ -58,8 +50,6 @@ export function AppRouter() {
               </GuestRoute>
             }
           />
-
-          {/* Protected routes */}
           <Route
             path="/"
             element={

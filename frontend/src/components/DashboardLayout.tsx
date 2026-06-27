@@ -34,9 +34,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="flex min-h-screen bg-warm-100">
-      {/* Sidebar */}
       <aside className="w-64 bg-white/80 backdrop-blur-sm border-r border-warm-300/50 flex flex-col shrink-0">
-        {/* Logo */}
         <div className="p-6 border-b border-warm-200">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-terra-100 rounded-xl flex items-center justify-center">
@@ -78,8 +76,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         {/* Top Header */}
         <header className="h-16 bg-white/60 backdrop-blur-md border-b border-warm-200/50 px-8 flex items-center justify-between shrink-0">
           <div></div>
-          
-          {/* User profile dropdown in top-right */}
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -96,7 +92,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   className="fixed inset-0 z-40 cursor-default"
                   onClick={() => setIsDropdownOpen(false)}
                 />
-                
+
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-warm-200 rounded-lg shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-4 py-2 border-b border-warm-100">
                     <p className="text-xs text-charcoal-200">Giriş yapıldı</p>
@@ -104,7 +100,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                       {user?.name || 'Kullanıcı'}
                     </p>
                   </div>
-                  
+
                   <button
                     onClick={() => {
                       setIsDropdownOpen(false);
@@ -131,8 +127,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             )}
           </div>
         </header>
-
-        {/* Page content */}
         <main className="flex-1 overflow-auto">
           <div className="p-8">{children}</div>
         </main>

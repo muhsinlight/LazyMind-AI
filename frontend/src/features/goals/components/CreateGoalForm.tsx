@@ -70,8 +70,6 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
             {...register('category')}
           />
         </div>
-
-        {/* Target App */}
         <div>
           <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
             Hedef Uygulama (opsiyonel)
@@ -101,8 +99,6 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
             </p>
           )}
         </div>
-
-        {/* Actions */}
         <div className="flex gap-3 pt-2">
           <button
             type="button"

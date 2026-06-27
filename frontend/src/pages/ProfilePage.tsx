@@ -44,7 +44,6 @@ export default function ProfilePage() {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      // Response was already unwrapped by axios interceptor
       setSuccessMessage((response as any)?.message || 'Şifreniz başarıyla değiştirildi.');
       reset();
     } catch (err: any) {
@@ -56,7 +55,6 @@ export default function ProfilePage() {
 
   return (
     <DashboardLayout>
-      {/* Header */}
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
           Profil Ayarları ⚙️
@@ -82,16 +80,12 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-
-        {/* Change Password Form */}
         <div className="lg:col-span-2">
           <div className="glass-card p-8">
             <h3 className="text-lg font-display font-semibold text-charcoal-500 mb-6 flex items-center gap-2">
               <Lock className="w-5 h-5 text-terra-500" />
               Şifre Değiştir
             </h3>
-
-            {/* Notification messages */}
             {successMessage && (
               <div className="bg-sage-50 border border-sage-200 text-sage-700 rounded-lg p-4 mb-6 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-sage-500 shrink-0 mt-0.5" />
@@ -107,7 +101,6 @@ export default function ProfilePage() {
             )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              {/* Current Password */}
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
                   Mevcut Şifre
@@ -127,8 +120,6 @@ export default function ProfilePage() {
                   </p>
                 )}
               </div>
-
-              {/* New Password */}
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
                   Yeni Şifre
@@ -148,8 +139,6 @@ export default function ProfilePage() {
                   </p>
                 )}
               </div>
-
-              {/* Confirm New Password */}
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
                   Yeni Şifre Onayla

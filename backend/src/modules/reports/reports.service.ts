@@ -61,8 +61,6 @@ export class ReportsService {
         HttpStatus.NOT_FOUND,
       );
     }
-
-    // Generate report via Gemini AI
     const aiResult = await this.geminiService.generateReport(
       activities.map((a) => ({
         appName: a.appName,
@@ -74,8 +72,6 @@ export class ReportsService {
       dto.reportType,
       userName,
     );
-
-    // Save report to DB
     const [report] = await this.db
       .insert(schema.reports)
       .values({
