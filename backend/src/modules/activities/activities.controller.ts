@@ -8,23 +8,33 @@ import {
   Query,
 } from '@nestjs/common';
 import { ActivitiesService } from './activities.service.js';
+import { ActivitiesGateway } from './activities.gateway.js';
 import {
   CreateActivityDto,
   BatchCreateActivityDto,
   QueryActivityDto,
+  LiveActivityDto,
 } from './dto/index.js';
 import { CurrentUser } from '../../common/index.js';
 
 @Controller('activities')
 export class ActivitiesController {
-  constructor(private readonly activitiesService: ActivitiesService) {}
+  constructor(
+    private readonly activitiesService: ActivitiesService,
+    private readonly activitiesGateway: ActivitiesGateway,
+  ) {}
 
   @Post()
   async create(
     @CurrentUser('id') userId: string,
     @Body() dto: CreateActivityDto,
   ) {
-    return this.activitiesService.create(userId, dto);
+    const result = await this.activitiesService.create(userId, dto);
+    // Broadcast to the user's WebSocket room for real-time dashboard updates
+    this.activitiesGateway.server
+      ?.to(`user:${userId}`)
+      .emit('activity:added', result);
+    return result;
   }
 
   @Post('batch')
@@ -32,8 +42,29 @@ export class ActivitiesController {
     @CurrentUser('id') userId: string,
     @Body() dto: BatchCreateActivityDto,
   ) {
-    return this.activitiesService.createBatch(userId, dto);
+    const result = await this.activitiesService.createBatch(userId, dto);
+    // Broadcast batch results to the user's WebSocket room
+    this.activitiesGateway.server
+      ?.to(`user:${userId}`)
+      .emit('activity:batch_added', result);
+    return result;
   }
+
+  @Post('live')
+  async logLive(
+    @CurrentUser('id') userId: string,
+    @Body() dto: LiveActivityDto,
+  ) {
+    this.activitiesGateway.server
+      ?.to(`user:${userId}`)
+      .emit('activity:added', {
+        appName: dto.appName,
+        windowTitle: dto.windowTitle,
+        category: null,
+      });
+    return { success: true };
+  }
+
 
   @Get()
   async findAll(

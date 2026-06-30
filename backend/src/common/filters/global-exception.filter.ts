@@ -21,7 +21,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const correlationId = request['correlationId'];
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Sunucu tarafında beklenmeyen bir hata oluştu';
+    let message = 'Sunucu tarafinda beklenmeyen bir hata olustu';
     let errorCode: ErrorCode | string = ErrorCode.INTERNAL_SERVER_ERROR;
     let details: any = null;
 

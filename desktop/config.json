@@ -1,0 +1,5 @@
+{
+  "email": "[EMAIL_ADDRESS]",
+  "password": "[PASSWORD]",
+  "apiUrl": "your-api-url"
+}

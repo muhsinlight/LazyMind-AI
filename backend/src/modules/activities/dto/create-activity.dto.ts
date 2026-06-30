@@ -31,3 +31,14 @@ export class CreateActivityDto {
   @Min(1)
   duration: number;
 }
+
+export class LiveActivityDto {
+  @IsString()
+  @IsNotEmpty()
+  appName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  windowTitle: string;
+}
+
