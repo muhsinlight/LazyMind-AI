@@ -10,21 +10,28 @@ import {
   ActivityResponseDto,
 } from './dto/index.js';
 import { AppException, ErrorCode, Mapper } from '../../common/index.js';
+import { CategoriesService } from '../categories/categories.service.js';
 
 @Injectable()
 export class ActivitiesService {
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   async create(userId: string, dto: CreateActivityDto) {
+    let category = dto.category || null;
+    if (!category) {
+      category = await this.categoriesService.categorize(dto.appName, dto.windowTitle);
+    }
+
     const [activity] = await this.db
       .insert(schema.activities)
       .values({
         userId,
         appName: dto.appName,
         windowTitle: dto.windowTitle,
-        category: dto.category || null,
+        category,
         startTime: new Date(dto.startTime),
         endTime: dto.endTime ? new Date(dto.endTime) : null,
         duration: dto.duration,
@@ -35,15 +42,23 @@ export class ActivitiesService {
   }
 
   async createBatch(userId: string, dto: BatchCreateActivityDto) {
-    const values = dto.activities.map((a) => ({
-      userId,
-      appName: a.appName,
-      windowTitle: a.windowTitle,
-      category: a.category || null,
-      startTime: new Date(a.startTime),
-      endTime: a.endTime ? new Date(a.endTime) : null,
-      duration: a.duration,
-    }));
+    const values = await Promise.all(
+      dto.activities.map(async (a) => {
+        let category = a.category || null;
+        if (!category) {
+          category = await this.categoriesService.categorize(a.appName, a.windowTitle);
+        }
+        return {
+          userId,
+          appName: a.appName,
+          windowTitle: a.windowTitle,
+          category,
+          startTime: new Date(a.startTime),
+          endTime: a.endTime ? new Date(a.endTime) : null,
+          duration: a.duration,
+        };
+      })
+    );
 
     const inserted = await this.db
       .insert(schema.activities)

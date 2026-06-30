@@ -48,6 +48,9 @@ export interface ReportData {
   topCategory: string;
   highlights: string[];
   suggestions: string[];
+  categoryBreakdown?: { name: string; minutes: number }[];
+  trendData?: { label: string; minutes: number }[];
+  appBreakdown?: { name: string; category: string; minutes: number }[];
 }
 
 export interface ProductivityScore {

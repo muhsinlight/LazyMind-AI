@@ -8,15 +8,17 @@ import {
   UpdateCategoryRuleDto,
   CategoryRuleResponseDto,
 } from './dto/index.js';
-import { AppException, ErrorCode, Mapper } from '../../common/index.js';
+import { AppException, ErrorCode, Mapper, GeminiService } from '../../common/index.js';
 
 @Injectable()
 export class CategoriesService {
   private readonly logger = new Logger(CategoriesService.name);
+  private rulesCache: any[] | null = null;
 
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
-  ) {}
+    private readonly geminiService: GeminiService,
+  ) { }
 
   async create(dto: CreateCategoryRuleDto) {
     const existing = await this.db.query.categoryRules.findFirst({
@@ -40,6 +42,7 @@ export class CategoriesService {
       })
       .returning();
 
+    this.rulesCache = null;
     return Mapper.toDto(CategoryRuleResponseDto, rule);
   }
 
@@ -87,6 +90,7 @@ export class CategoriesService {
       .where(eq(schema.categoryRules.id, id))
       .returning();
 
+    this.rulesCache = null;
     return Mapper.toDto(CategoryRuleResponseDto, updated);
   }
 
@@ -107,14 +111,18 @@ export class CategoriesService {
       .delete(schema.categoryRules)
       .where(eq(schema.categoryRules.id, id));
 
+    this.rulesCache = null;
     return { deleted: true };
   }
-  async categorize(appName: string): Promise<string | null> {
-    const rules = await this.db.select().from(schema.categoryRules);
 
-    for (const rule of rules) {
+  async categorize(appName: string, windowTitle = ''): Promise<string | null> {
+    if (!this.rulesCache) {
+      this.rulesCache = await this.db.select().from(schema.categoryRules);
+    }
+
+    const name = appName.toLowerCase();
+    for (const rule of this.rulesCache) {
       const pattern = rule.pattern.toLowerCase();
-      const name = appName.toLowerCase();
       if (pattern.includes('*')) {
         const regex = new RegExp('^' + pattern.replace(/\*/g, '.*') + '$', 'i');
         if (regex.test(name)) {
@@ -123,6 +131,22 @@ export class CategoriesService {
       } else if (name.includes(pattern)) {
         return rule.category;
       }
+    }
+
+    // AI Fallback auto-categorization
+    try {
+      this.logger.log(`No rule found for "${appName}". Querying Gemini for auto-categorization...`);
+      const category = await this.geminiService.categorizeApp(appName, windowTitle);
+      if (category) {
+        await this.create({
+          pattern: appName,
+          category: category,
+          source: 'ai',
+        });
+        return category;
+      }
+    } catch (error) {
+      this.logger.error(`Failed to auto-categorize "${appName}" with Gemini:`, error);
     }
 
     return null;

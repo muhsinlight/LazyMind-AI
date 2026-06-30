@@ -72,17 +72,98 @@ export class ReportsService {
       dto.reportType,
       userName,
     );
+
+    const categoryBreakdown = this.aggregateCategoryBreakdown(activities);
+    const trendData = this.aggregateTrendData(activities, dto.reportType);
+    const appBreakdown = this.aggregateAppBreakdown(activities);
+
+    const mergedReportData = {
+      ...(aiResult.reportData || {}),
+      categoryBreakdown,
+      trendData,
+      appBreakdown,
+    };
+
     const [report] = await this.db
       .insert(schema.reports)
       .values({
         userId,
         reportType: dto.reportType,
         reportText: aiResult.reportText,
-        reportData: aiResult.reportData,
+        reportData: mergedReportData,
       })
       .returning();
 
     return Mapper.toDto(ReportResponseDto, report);
+  }
+
+  private aggregateCategoryBreakdown(activities: any[]) {
+    const catMap = new Map<string, number>();
+    for (const a of activities) {
+      const cat = a.category || 'Kategorisiz';
+      catMap.set(cat, (catMap.get(cat) || 0) + a.duration);
+    }
+    return Array.from(catMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, seconds]) => ({
+        name,
+        minutes: Math.round(seconds / 60),
+      }));
+  }
+
+  private aggregateAppBreakdown(activities: any[]) {
+    const appMap = new Map<string, { duration: number; category: string | null }>();
+    for (const a of activities) {
+      const current = appMap.get(a.appName) || { duration: 0, category: a.category };
+      appMap.set(a.appName, {
+        duration: current.duration + a.duration,
+        category: a.category || current.category,
+      });
+    }
+    return Array.from(appMap.entries())
+      .sort((a, b) => b[1].duration - a[1].duration)
+      .slice(0, 5)
+      .map(([name, info]) => ({
+        name,
+        category: info.category || 'Kategorisiz',
+        minutes: Math.round(info.duration / 60),
+      }));
+  }
+
+  private aggregateTrendData(activities: any[], reportType: string) {
+    if (reportType === 'daily') {
+      const hourMap = new Map<number, number>();
+      for (let i = 0; i < 24; i++) hourMap.set(i, 0);
+
+      for (const a of activities) {
+        const hour = new Date(a.startTime).getHours();
+        hourMap.set(hour, (hourMap.get(hour) || 0) + a.duration);
+      }
+      return Array.from(hourMap.entries())
+        .filter(([h]) => h >= 6 && h <= 23)
+        .map(([hour, seconds]) => ({
+          label: `${hour.toString().padStart(2, '0')}:00`,
+          minutes: Math.round(seconds / 60),
+        }));
+    } else {
+      const dateMap = new Map<string, number>();
+      const sorted = [...activities].sort(
+        (a, b) => a.startTime.getTime() - b.startTime.getTime(),
+      );
+
+      for (const a of sorted) {
+        const dateStr = new Date(a.startTime).toLocaleDateString('tr-TR', {
+          day: 'numeric',
+          month: 'short',
+        });
+        dateMap.set(dateStr, (dateMap.get(dateStr) || 0) + a.duration);
+      }
+
+      return Array.from(dateMap.entries()).map(([dateStr, seconds]) => ({
+        label: dateStr,
+        minutes: Math.round(seconds / 60),
+      }));
+    }
   }
 
   async findAll(userId: string, reportType?: string, page = 1, limit = 10) {

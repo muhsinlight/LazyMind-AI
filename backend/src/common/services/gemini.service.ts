@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import { ApiException, ErrorCode } from '../index.js';
 
 export interface ActivityData {
@@ -35,7 +35,57 @@ export class GeminiService {
     userName: string,
   ): Promise<ReportResult> {
     try {
-      const model = this.genAI.getGenerativeModel({ model: this.modelName });
+      const model = this.genAI.getGenerativeModel({
+        model: this.modelName,
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: SchemaType.OBJECT,
+            properties: {
+              reportText: {
+                type: SchemaType.STRING,
+                description:
+                  'Detaylı ve samimi bir verimlilik raporu (Türkçe, 3-5 paragraf)',
+              },
+              reportData: {
+                type: SchemaType.OBJECT,
+                properties: {
+                  totalHours: {
+                    type: SchemaType.NUMBER,
+                    description: 'Toplam süre (saat bazında)',
+                  },
+                  productivePercentage: {
+                    type: SchemaType.NUMBER,
+                    description: 'Üretken süre yüzdesi tahmini',
+                  },
+                  topCategory: {
+                    type: SchemaType.STRING,
+                    description: 'En çok kullanılan kategori',
+                  },
+                  highlights: {
+                    type: SchemaType.ARRAY,
+                    items: { type: SchemaType.STRING },
+                    description: 'Öne çıkan 3 madde',
+                  },
+                  suggestions: {
+                    type: SchemaType.ARRAY,
+                    items: { type: SchemaType.STRING },
+                    description: '3 öneri',
+                  },
+                },
+                required: [
+                  'totalHours',
+                  'productivePercentage',
+                  'topCategory',
+                  'highlights',
+                  'suggestions',
+                ],
+              },
+            },
+            required: ['reportText', 'reportData'],
+          },
+        },
+      });
 
       const categorySummary = this.buildCategorySummary(activities);
       const totalDuration = activities.reduce((sum, a) => sum + a.duration, 0);
@@ -53,47 +103,70 @@ ${categorySummary}
 En Çok Kullanılan Uygulamalar:
 ${this.buildAppSummary(activities)}
 
-Lütfen aşağıdaki JSON formatında yanıt ver:
-{
-  "reportText": "Detaylı ve samimi bir verimlilik raporu (Türkçe, 3-5 paragraf)",
-  "reportData": {
-    "totalHours": ${totalHours},
-    "productivePercentage": <üretken süre yüzdesi tahmini>,
-    "topCategory": "<en çok kullanılan kategori>",
-    "highlights": ["<öne çıkan 3 madde>"],
-    "suggestions": ["<3 öneri>"]
-  }
-}
-
-Sadece JSON döndür, başka bir şey ekleme.`;
+Lütfen belirtilen JSON şemasına uygun olarak verileri doldur.`;
 
       const result = await model.generateContent(prompt);
       const response = result.response;
       const text = response.text();
 
-      // Parse JSON from response
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
+      try {
+        const parsed = JSON.parse(text);
+        return {
+          reportText: parsed.reportText || text,
+          reportData: parsed.reportData || {},
+        };
+      } catch (e) {
         this.logger.warn(
-          'Gemini response could not be parsed as JSON, using raw text',
+          'Gemini response could not be parsed directly as JSON, trying regex fallback',
         );
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            return {
+              reportText: parsed.reportText || text,
+              reportData: parsed.reportData || {},
+            };
+          } catch (e2) {
+            this.logger.error('Regex parse fallback failed too', e2);
+          }
+        }
         return {
           reportText: text,
-          reportData: { raw: true, totalHours },
+          reportData: { raw: true, totalHours: Number(totalHours) },
         };
       }
-
-      const parsed = JSON.parse(jsonMatch[0]);
-      return {
-        reportText: parsed.reportText || text,
-        reportData: parsed.reportData || {},
-      };
     } catch (error) {
       this.logger.error('Gemini API error:', error);
       throw new ApiException(
         ErrorCode.RPT_GENERATION_FAILED,
         'Rapor oluşturulurken bir hata oluştu',
       );
+    }
+  }
+
+  async categorizeApp(appName: string, windowTitle: string): Promise<string> {
+    try {
+      const prompt = `Uygulama adı "${appName}" ve pencere başlığı "${windowTitle}" olan bir bilgisayar aktivitesinin kategorisini belirle.
+Kategori adı tek bir kelime veya kısa bir kelime grubu olmalıdır.
+Lütfen sadece aşağıdaki kategorilerden en uygun olanını seç veya bunlara benzer çok kısa bir Türkçe kategori adı üret:
+"Tarayıcı", "Geliştirme", "Eğlence", "Oyun", "Müzik/Eğlence", "Sosyal Medya", "İletişim", "Verimlilik", "Ofis", "Tasarım", "Sistem".
+
+Yanıtında sadece kategori adını döndür, başka hiçbir açıklama, cümle veya işaret (tırnak işareti vb.) ekleme.`;
+
+      const model = this.genAI.getGenerativeModel({
+        model: this.modelName,
+        generationConfig: {
+          responseMimeType: 'text/plain',
+        },
+      });
+
+      const result = await model.generateContent(prompt);
+      const response = result.response;
+      return response.text().trim().replace(/['"‘“`]/g, '');
+    } catch (error) {
+      this.logger.error('Gemini categorization error:', error);
+      return 'Diğer';
     }
   }
 

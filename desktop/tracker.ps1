@@ -34,8 +34,10 @@ public class Win32 {
 Add-Type -TypeDefinition $source -ErrorAction SilentlyContinue
 
 $lastHwnd = [IntPtr]::Zero
+$lastTitle = ""
 $wasIdle = $false
 $idleThresholdMs = $IdleThresholdSecs * 1000
+$processCache = @{}
 
 # Clear old debug log
 Remove-Item -Path "c:\Users\Takuma\Desktop\LazyMind AI\desktop\powershell_debug.log" -ErrorAction SilentlyContinue
@@ -81,11 +83,19 @@ while ($true) {
             $wasIdle = $false
             # Force trigger a window update when user returns
             $lastHwnd = [IntPtr]::Zero
+            $lastTitle = ""
         }
 
-        # 3. Standard active window tracking
-        if ($hwnd -ne $lastHwnd) {
+        # Fetch current window title
+        $title = New-Object System.Text.StringBuilder 256
+        $null = [Win32]::GetWindowText($hwnd, $title, 256)
+        $windowTitle = $title.ToString()
+
+        # 3. Standard active window tracking (Checks both window handle and title changes)
+        if ($hwnd -ne $lastHwnd -or $windowTitle -ne $lastTitle) {
             $lastHwnd = $hwnd
+            $lastTitle = $windowTitle
+
             if ($hwnd -eq [IntPtr]::Zero) {
                 $obj = @{
                     appName = "Idle"
@@ -96,17 +106,26 @@ while ($true) {
                 [Console]::Out.WriteLine((ConvertTo-Json $obj -Compress))
                 [Console]::Out.Flush()
             } else {
-                $title = New-Object System.Text.StringBuilder 256
-                $null = [Win32]::GetWindowText($hwnd, $title, 256)
-                
                 $processId = 0
                 $null = [Win32]::GetWindowThreadProcessId($hwnd, [ref]$processId)
                 
                 try {
-                    $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
-                    if ($process) {
-                        $appName = $process.ProcessName
-                        $windowTitle = $title.ToString()
+                    $appName = ""
+                    if ($processCache.ContainsKey($processId)) {
+                        $appName = $processCache[$processId]
+                    } else {
+                        $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
+                        if ($process) {
+                            $appName = $process.ProcessName
+                            # Limit cache size to prevent memory leak
+                            if ($processCache.Count -gt 500) {
+                                $processCache.Clear()
+                            }
+                            $processCache[$processId] = $appName
+                        }
+                    }
+
+                    if ($appName -ne "") {
                         $obj = @{
                             appName = $appName
                             windowTitle = $windowTitle
@@ -115,11 +134,13 @@ while ($true) {
                         }
                         [Console]::Out.WriteLine((ConvertTo-Json $obj -Compress))
                         [Console]::Out.Flush()
+                    } else {
+                        throw "Could not retrieve process name"
                     }
                 } catch {
                     $obj = @{
                         appName = "System"
-                        windowTitle = $title.ToString()
+                        windowTitle = $windowTitle
                         isIdle = $false
                         timestamp = (Get-Date -Format "yyyy-MM-ddTHH:mm:sszzz")
                     }
