@@ -12,7 +12,7 @@ function PageLoader() {
     <div className="flex items-center justify-center min-h-screen bg-warm-100">
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-3 border-terra-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-charcoal-300 text-sm font-display">Yükleniyor...</p>
+        <p className="text-charcoal-300 text-sm font-display">Loading...</p>
       </div>
     </div>
   );

@@ -59,14 +59,14 @@ export function LiveTracker() {
             </>
           ) : (
             <p className="text-sm text-charcoal-300">
-              {isConnected ? 'Bağlı — pencere bekleniyor...' : 'İzleyici bağlı değil'}
+              {isConnected ? 'Connected — waiting for active window...' : 'Tracker disconnected'}
             </p>
           )}
         </div>
         {isConnected && (
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 bg-sage-500 rounded-full animate-pulse" />
-            <span className="text-xs text-sage-600 font-medium">Canlı</span>
+            <span className="text-xs text-sage-600 font-medium">Live</span>
           </div>
         )}
       </div>

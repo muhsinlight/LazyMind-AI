@@ -34,7 +34,7 @@ export function LoginForm() {
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetEmail) {
-      setForgotError('Lütfen e-posta adresinizi girin.');
+      setForgotError('Please enter your email address.');
       return;
     }
     setIsForgotPending(true);
@@ -42,11 +42,11 @@ export function LoginForm() {
     setForgotSuccess(null);
     try {
       const response = await api.post('/auth/forgot-password', { email: resetEmail });
-      const msg = (response as any).message || 'Sıfırlama kodu gönderildi.';
+      const msg = (response as any).message || 'Reset code sent.';
       const code = (response as any).code;
 
       if (code) {
-        setForgotSuccess(`${msg} (Test Kodu: ${code})`);
+        setForgotSuccess(`${msg} (Test Code: ${code})`);
         setResetCode(code);
       } else {
         setForgotSuccess(msg);
@@ -57,7 +57,7 @@ export function LoginForm() {
         setForgotSuccess(null);
       }, 2000);
     } catch (err: any) {
-      setForgotError(err.message || 'Kod gönderilirken bir hata oluştu.');
+      setForgotError(err.message || 'An error occurred while sending the code.');
     } finally {
       setIsForgotPending(false);
     }
@@ -66,15 +66,15 @@ export function LoginForm() {
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetCode) {
-      setForgotError('Lütfen sıfırlama kodunu girin.');
+      setForgotError('Please enter the reset code.');
       return;
     }
     if (newPassword.length < 6) {
-      setForgotError('Yeni şifre en az 6 karakter olmalıdır.');
+      setForgotError('New password must be at least 6 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      setForgotError('Şifreler uyuşmuyor.');
+      setForgotError('Passwords do not match.');
       return;
     }
     setIsForgotPending(true);
@@ -86,7 +86,7 @@ export function LoginForm() {
         code: resetCode,
         newPassword,
       });
-      setForgotSuccess('Şifreniz sıfırlandı! Giriş ekranına yönlendiriliyorsunuz...');
+      setForgotSuccess('Your password has been reset! Redirecting to login...');
 
       setTimeout(() => {
         setMode('login');
@@ -97,7 +97,7 @@ export function LoginForm() {
         setConfirmPassword('');
       }, 2000);
     } catch (err: any) {
-      setForgotError(err.message || 'Şifre sıfırlanırken bir hata oluştu.');
+      setForgotError(err.message || 'An error occurred while resetting the password.');
     } finally {
       setIsForgotPending(false);
     }
@@ -113,17 +113,17 @@ export function LoginForm() {
                 <LogIn className="w-7 h-7 text-terra-500" />
               </div>
               <h1 className="text-2xl font-display font-semibold text-charcoal-500">
-                Tekrar Hoşgeldin
+                Welcome Back
               </h1>
               <p className="text-charcoal-300 mt-1 text-sm">
-                Hesabına giriş yap ve verimliliğini takip et
+                Log in to your account and track your productivity
               </p>
             </div>
 
             {loginMutation.isError && (
               <div className="bg-red-400/10 border border-red-400/30 rounded-lg p-3 mb-6">
                 <p className="text-red-500 text-sm text-center">
-                  {(loginMutation.error as Error)?.message || 'Giriş yapılırken bir hata oluştu'}
+                  {(loginMutation.error as Error)?.message || 'An error occurred while logging in'}
                 </p>
               </div>
             )}
@@ -131,7 +131,7 @@ export function LoginForm() {
             <form onSubmit={handleSubmit(onLoginSubmit)} className="space-y-5">
               <div>
                 <label htmlFor="login-email" className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  E-posta
+                  Email
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -151,7 +151,7 @@ export function LoginForm() {
               <div>
                 <div className="flex justify-between items-center mb-1.5">
                   <label htmlFor="login-password" className="block text-sm font-medium text-charcoal-400">
-                    Şifre
+                    Password
                   </label>
                   <button
                     type="button"
@@ -162,7 +162,7 @@ export function LoginForm() {
                     }}
                     className="text-xs text-terra-500 hover:text-terra-600 font-medium transition-colors"
                   >
-                    Şifremi Unuttum
+                    Forgot Password
                   </button>
                 </div>
                 <div className="relative">
@@ -188,18 +188,18 @@ export function LoginForm() {
                 {loginMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Giriş yapılıyor...
+                    Logging in...
                   </>
                 ) : (
-                  'Giriş Yap'
+                  'Log In'
                 )}
               </button>
             </form>
 
             <p className="text-center text-sm text-charcoal-300 mt-6">
-              Hesabın yok mu?{' '}
+              Don't have an account?{' '}
               <Link to="/register" className="text-terra-500 hover:text-terra-600 font-medium transition-colors">
-                Kayıt Ol
+                Register
               </Link>
             </p>
           </>
@@ -213,10 +213,10 @@ export function LoginForm() {
                 <KeyRound className="w-7 h-7 text-terra-500" />
               </div>
               <h1 className="text-2xl font-display font-semibold text-charcoal-500">
-                Şifremi Unuttum
+                Forgot Password
               </h1>
               <p className="text-charcoal-300 mt-1 text-sm">
-                Hesap e-postanı girerek şifre sıfırlama kodu talep et
+                Enter your account email to request a password reset code
               </p>
             </div>
 
@@ -235,7 +235,7 @@ export function LoginForm() {
             <form onSubmit={handleSendCode} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  E-posta Adresi
+                  Email Address
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -257,10 +257,10 @@ export function LoginForm() {
                 {isForgotPending ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Kod Gönderiliyor...
+                    Sending Code...
                   </>
                 ) : (
-                  'Sıfırlama Kodu Gönder'
+                  'Send Reset Code'
                 )}
               </button>
             </form>
@@ -270,7 +270,7 @@ export function LoginForm() {
               className="mt-6 w-full flex items-center justify-center gap-1.5 text-sm text-charcoal-300 hover:text-charcoal-500 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Giriş Ekranına Dön
+              Back to Login
             </button>
           </>
         )}
@@ -283,10 +283,10 @@ export function LoginForm() {
                 <Lock className="w-7 h-7 text-terra-500" />
               </div>
               <h1 className="text-2xl font-display font-semibold text-charcoal-500">
-                Yeni Şifre Belirle
+                Set New Password
               </h1>
               <p className="text-charcoal-300 mt-1 text-sm">
-                E-postana gelen 6 haneli kodu ve yeni şifreni gir
+                Enter the 6-digit code sent to your email and your new password
               </p>
             </div>
 
@@ -305,7 +305,7 @@ export function LoginForm() {
             <form onSubmit={handleResetPassword} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Sıfırlama Kodu
+                  Reset Code
                 </label>
                 <input
                   type="text"
@@ -319,7 +319,7 @@ export function LoginForm() {
 
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Yeni Şifre
+                  New Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -327,7 +327,7 @@ export function LoginForm() {
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Min 6 karakter"
+                    placeholder="Min 6 characters"
                     className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                   />
                 </div>
@@ -335,7 +335,7 @@ export function LoginForm() {
 
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Yeni Şifre Onayla
+                  Confirm New Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -343,7 +343,7 @@ export function LoginForm() {
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Şifreyi onayla"
+                    placeholder="Confirm password"
                     className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                   />
                 </div>
@@ -357,10 +357,10 @@ export function LoginForm() {
                 {isForgotPending ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Şifre Güncelleniyor...
+                    Updating Password...
                   </>
                 ) : (
-                  'Şifreyi Sıfırla'
+                  'Reset Password'
                 )}
               </button>
             </form>
@@ -374,7 +374,7 @@ export function LoginForm() {
               className="mt-6 w-full flex items-center justify-center gap-1.5 text-sm text-charcoal-300 hover:text-charcoal-500 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Geri Dön
+              Go Back
             </button>
           </>
         )}

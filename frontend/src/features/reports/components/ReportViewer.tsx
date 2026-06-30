@@ -29,10 +29,10 @@ export function ReportViewer({ report }: ReportViewerProps) {
   const data = report.reportData;
   const typeLabel =
     report.reportType === 'daily'
-      ? 'Günlük'
+      ? 'Daily'
       : report.reportType === 'weekly'
-        ? 'Haftalık'
-        : 'Aylık';
+        ? 'Weekly'
+        : 'Monthly';
 
   return (
     <div className="glass-card p-6 space-y-6">
@@ -44,11 +44,11 @@ export function ReportViewer({ report }: ReportViewerProps) {
           </div>
           <div>
             <h3 className="font-display font-semibold text-charcoal-500">
-              {typeLabel} Verimlilik Raporu
+              {typeLabel} Productivity Report
             </h3>
             <div className="flex items-center gap-1 text-xs text-charcoal-300 mt-0.5">
               <Calendar className="w-3 h-3" />
-              {new Date(report.createdAt).toLocaleDateString('tr-TR', {
+              {new Date(report.createdAt).toLocaleDateString('en-US', {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric',
@@ -68,7 +68,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
             }`}
           >
             <Brain className="w-3.5 h-3.5" />
-            AI Yorumu
+            AI Review
           </button>
           <button
             onClick={() => setActiveTab('stats')}
@@ -79,7 +79,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
             }`}
           >
             <BarChart2 className="w-3.5 h-3.5" />
-            Sayısal Analiz
+            Quantitative Analysis
           </button>
         </div>
       </div>
@@ -88,19 +88,19 @@ export function ReportViewer({ report }: ReportViewerProps) {
       {data && (
         <div className="grid grid-cols-3 gap-4">
           <div className="bg-warm-50 rounded-lg p-3 text-center">
-            <p className="text-xs text-charcoal-300 mb-1">Toplam Süre</p>
+            <p className="text-xs text-charcoal-300 mb-1">Total Duration</p>
             <p className="text-lg font-display font-semibold text-charcoal-500">
-              {data.totalHours}s
+              {data.totalHours}h
             </p>
           </div>
           <div className="bg-warm-50 rounded-lg p-3 text-center">
-            <p className="text-xs text-charcoal-300 mb-1">Verimlilik</p>
+            <p className="text-xs text-charcoal-300 mb-1">Productivity</p>
             <p className="text-lg font-display font-semibold text-sage-600">
               %{data.productivePercentage}
             </p>
           </div>
           <div className="bg-warm-50 rounded-lg p-3 text-center">
-            <p className="text-xs text-charcoal-300 mb-1">En Çok</p>
+            <p className="text-xs text-charcoal-300 mb-1">Top Category</p>
             <p className="text-sm font-display font-semibold text-terra-500 truncate">
               {data.topCategory}
             </p>
@@ -130,7 +130,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                   <div className="flex items-center gap-2 mb-3">
                     <TrendingUp className="w-4 h-4 text-sage-600" />
                     <h4 className="text-sm font-semibold text-sage-700">
-                      Öne Çıkanlar
+                      Highlights
                     </h4>
                   </div>
                   <ul className="space-y-2">
@@ -151,7 +151,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                   <div className="flex items-center gap-2 mb-3">
                     <Lightbulb className="w-4 h-4 text-terra-500" />
                     <h4 className="text-sm font-semibold text-terra-700">
-                      Öneriler
+                      Suggestions
                     </h4>
                   </div>
                   <ul className="space-y-2">
@@ -182,7 +182,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
               {data.categoryBreakdown && data.categoryBreakdown.length > 0 && (
                 <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
                   <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                    <span>📊</span> Kategori Dağılımı (Dakika)
+                    <span>📊</span> Category Breakdown (Minutes)
                   </h4>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -211,7 +211,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                             borderRadius: '8px',
                             fontSize: '13px',
                           }}
-                          formatter={((value: any) => [`${value} dk`, 'Süre']) as any}
+                          formatter={((value: any) => [`${value} min`, 'Duration']) as any}
                         />
                         <Legend
                           iconType="circle"
@@ -231,7 +231,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
               {data.trendData && data.trendData.length > 0 && (
                 <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
                   <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                    <span>📈</span> Zaman Grafiği (Dakika)
+                    <span>📈</span> Productivity Trend (Minutes)
                   </h4>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -247,7 +247,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                           tick={{ fontSize: 10, fill: '#7D807E' }}
                           axisLine={false}
                           tickLine={false}
-                          unit=" dk"
+                          unit=" min"
                         />
                         <Tooltip
                           contentStyle={{
@@ -256,7 +256,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                             borderRadius: '8px',
                             fontSize: '13px',
                           }}
-                          formatter={((value: any) => [`${value} dk`, 'Süre']) as any}
+                          formatter={((value: any) => [`${value} min`, 'Duration']) as any}
                         />
                         <Line
                           type="monotone"
@@ -278,7 +278,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
           {data.appBreakdown && data.appBreakdown.length > 0 && (
             <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
               <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                <span>💻</span> En Çok Kullanılan Uygulamalar (Rapor Dönemi)
+                <span>💻</span> Most Used Applications (Report Period)
               </h4>
               <div className="space-y-4">
                 {data.appBreakdown.map((app, index) => {
@@ -298,7 +298,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                             <span className="bg-warm-200 text-charcoal-400 text-[10px] px-1.5 py-0.5 rounded-full mr-2 font-medium">
                               {app.category}
                             </span>
-                            <strong>{app.minutes} dk</strong>
+                            <strong>{app.minutes} min</strong>
                           </div>
                         </div>
                         <div className="w-full bg-warm-100 h-2 rounded-full overflow-hidden">

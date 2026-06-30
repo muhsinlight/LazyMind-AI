@@ -9,7 +9,7 @@ interface GoalCardProps {
 export function GoalCard({ goal }: GoalCardProps) {
   const deleteMutation = useDeleteGoal();
 
-  const typeLabel = goal.goalType === 'focus' ? 'Odaklanma' : 'Limit';
+  const typeLabel = goal.goalType === 'focus' ? 'Focus' : 'Limit';
   const typeColor =
     goal.goalType === 'focus'
       ? 'bg-sage-100 text-sage-600'
@@ -31,12 +31,12 @@ export function GoalCard({ goal }: GoalCardProps) {
               {typeLabel}
             </span>
             <p className="text-sm font-medium text-charcoal-500">
-              {goal.targetApp || goal.category || 'Genel'}
+              {goal.targetApp || goal.category || 'General'}
             </p>
             <div className="flex items-center gap-1 mt-1 text-charcoal-300">
               <Clock className="w-3.5 h-3.5" />
               <span className="text-xs">
-                {goal.targetValue} dakika / gün
+                {goal.targetValue} minutes / day
               </span>
             </div>
           </div>
@@ -46,7 +46,7 @@ export function GoalCard({ goal }: GoalCardProps) {
           onClick={() => deleteMutation.mutate(goal.id)}
           disabled={deleteMutation.isPending}
           className="opacity-0 group-hover:opacity-100 p-1.5 text-charcoal-200 hover:text-red-500 hover:bg-red-400/10 rounded-lg transition-all"
-          title="Hedefi sil"
+          title="Delete goal"
         >
           <Trash2 className="w-4 h-4" />
         </button>

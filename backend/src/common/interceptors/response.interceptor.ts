@@ -39,7 +39,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
         const statusCode = response.statusCode || 200;
         return ApiResponse.success(data)
           .statusCode(statusCode)
-          .message('İşlem başarılı')
+          .message('Operation successful')
           .correlationId(correlationId)
           .build();
       }),

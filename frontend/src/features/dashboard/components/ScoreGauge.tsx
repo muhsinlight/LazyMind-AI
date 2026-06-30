@@ -19,9 +19,9 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
     circumference - (displayScore / 100) * circumference;
 
   const getScoreColor = (s: number) => {
-    if (s >= 70) return { stroke: '#6E8E65', text: 'text-sage-600', label: 'Harika gidiyorsun! 🌿' };
-    if (s >= 40) return { stroke: '#D37B5D', text: 'text-terra-500', label: 'Fena değil, devam! ☀️' };
-    return { stroke: '#708A9C', text: 'text-mblue-500', label: 'Biraz daha odaklanabilirsin 💭' };
+    if (s >= 70) return { stroke: '#6E8E65', text: 'text-sage-600', label: 'You are doing great! 🌿' };
+    if (s >= 40) return { stroke: '#D37B5D', text: 'text-terra-500', label: 'Not bad, keep going! ☀️' };
+    return { stroke: '#708A9C', text: 'text-mblue-500', label: 'You could focus a bit more 💭' };
   };
 
   const { stroke, text, label } = getScoreColor(displayScore);
@@ -29,7 +29,7 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
   return (
     <div className="glass-card p-6 flex flex-col items-center">
       <h3 className="text-sm font-medium text-charcoal-300 mb-4">
-        Günün Verimlilik Skoru
+        Daily Productivity Score
       </h3>
 
       {/* Circular gauge */}
@@ -69,7 +69,7 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
 
       {/* Label */}
       <p className="text-sm text-charcoal-400 mt-3 text-center">
-        {score === null ? 'Henüz veri yok' : label}
+        {score === null ? 'No data yet' : label}
       </p>
     </div>
   );

@@ -181,7 +181,7 @@ export class ActivitiesService {
     if (!activity) {
       throw new AppException(
         ErrorCode.ACT_NOT_FOUND,
-        'Aktivite bulunamadı',
+        'Activity not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -200,7 +200,7 @@ export class ActivitiesService {
     if (!activity) {
       throw new AppException(
         ErrorCode.ACT_NOT_FOUND,
-        'Aktivite bulunamadı',
+        'Activity not found',
         HttpStatus.NOT_FOUND,
       );
     }

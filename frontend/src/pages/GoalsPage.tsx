@@ -14,10 +14,10 @@ export default function GoalsPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-            Hedeflerim 🎯
+            My Goals 🎯
           </h2>
           <p className="text-charcoal-300 text-sm mt-1">
-            Odaklanma ve limit hedeflerini yönet
+            Manage focus and limit targets
           </p>
         </div>
         <button
@@ -25,7 +25,7 @@ export default function GoalsPage() {
           className="flex items-center gap-2 px-4 py-2.5 bg-sage-500 hover:bg-sage-600 text-white font-medium rounded-lg text-sm transition-colors focus-ring"
         >
           <Plus className="w-4 h-4" />
-          Yeni Hedef
+          New Goal
         </button>
       </div>
       {showForm && (
@@ -50,7 +50,7 @@ export default function GoalsPage() {
       ) : isError ? (
         <div className="glass-card p-8 text-center">
           <p className="text-red-500 text-sm">
-            Hedefler yüklenirken bir hata oluştu
+            An error occurred while loading goals
           </p>
         </div>
       ) : goals && goals.length > 0 ? (
@@ -65,10 +65,10 @@ export default function GoalsPage() {
             <Target className="w-7 h-7 text-charcoal-200" />
           </div>
           <h3 className="text-lg font-display font-medium text-charcoal-400 mb-1">
-            Henüz hedef yok
+            No goals set yet
           </h3>
           <p className="text-charcoal-300 text-sm">
-            İlk hedefini oluşturarak verimliliğini artırmaya başla!
+            Create your first goal to start improving your productivity!
           </p>
         </div>
       )}

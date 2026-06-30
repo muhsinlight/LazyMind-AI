@@ -13,8 +13,8 @@ import type { ReactNode } from 'react';
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/goals', icon: Target, label: 'Hedefler' },
-  { to: '/reports', icon: FileText, label: 'Raporlar' },
+  { to: '/goals', icon: Target, label: 'Goals' },
+  { to: '/reports', icon: FileText, label: 'Reports' },
 ];
 
 interface DashboardLayoutProps {
@@ -44,7 +44,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <h1 className="font-display font-semibold text-charcoal-500 text-lg leading-tight">
                 LazyMind
               </h1>
-              <p className="text-xs text-charcoal-300">Verimlilik Asistanı</p>
+              <p className="text-xs text-charcoal-300">Productivity Assistant</p>
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="w-9 h-9 bg-sage-100 hover:bg-sage-200 rounded-full flex items-center justify-center text-sage-600 font-semibold text-sm transition-colors cursor-pointer focus:outline-none"
-              title="Profil Menüsü"
+              title="Profile Menu"
             >
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </button>
@@ -95,9 +95,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-warm-200 rounded-lg shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-4 py-2 border-b border-warm-100">
-                    <p className="text-xs text-charcoal-200">Giriş yapıldı</p>
+                    <p className="text-xs text-charcoal-200">Logged in as</p>
                     <p className="text-sm font-semibold text-charcoal-500 truncate" title={user?.name || ''}>
-                      {user?.name || 'Kullanıcı'}
+                      {user?.name || 'User'}
                     </p>
                   </div>
 
@@ -109,7 +109,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     className="w-full text-left px-4 py-2 text-sm text-charcoal-400 hover:bg-warm-50 hover:text-charcoal-500 transition-colors flex items-center gap-2 cursor-pointer"
                   >
                     <UserIcon className="w-4 h-4 text-charcoal-300" />
-                    Profilim
+                    My Profile
                   </button>
 
                   <button
@@ -120,7 +120,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     className="w-full text-left px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-2 border-t border-warm-100 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
-                    Çıkış Yap
+                    Log Out
                   </button>
                 </div>
               </>

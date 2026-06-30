@@ -14,6 +14,7 @@ import { AppException, ErrorCode, Mapper, GeminiService } from '../../common/ind
 export class CategoriesService {
   private readonly logger = new Logger(CategoriesService.name);
   private rulesCache: any[] | null = null;
+  private pendingCategorizations = new Map<string, Promise<string | null>>();
 
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
@@ -28,7 +29,7 @@ export class CategoriesService {
     if (existing) {
       throw new AppException(
         ErrorCode.CAT_DUPLICATE_PATTERN,
-        'Bu pattern zaten tanımlı',
+        'This pattern is already defined',
         HttpStatus.CONFLICT,
       );
     }
@@ -63,7 +64,7 @@ export class CategoriesService {
     if (!existing) {
       throw new AppException(
         ErrorCode.CAT_NOT_FOUND,
-        'Kategori kuralı bulunamadı',
+        'Category rule not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -74,7 +75,7 @@ export class CategoriesService {
       if (duplicate) {
         throw new AppException(
           ErrorCode.CAT_DUPLICATE_PATTERN,
-          'Bu pattern zaten tanımlı',
+          'This pattern is already defined',
           HttpStatus.CONFLICT,
         );
       }
@@ -102,7 +103,7 @@ export class CategoriesService {
     if (!existing) {
       throw new AppException(
         ErrorCode.CAT_NOT_FOUND,
-        'Kategori kuralı bulunamadı',
+        'Category rule not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -133,22 +134,50 @@ export class CategoriesService {
       }
     }
 
-    // AI Fallback auto-categorization
-    try {
-      this.logger.log(`No rule found for "${appName}". Querying Gemini for auto-categorization...`);
-      const category = await this.geminiService.categorizeApp(appName, windowTitle);
-      if (category) {
-        await this.create({
-          pattern: appName,
-          category: category,
-          source: 'ai',
-        });
-        return category;
-      }
-    } catch (error) {
-      this.logger.error(`Failed to auto-categorize "${appName}" with Gemini:`, error);
+    // Check if categorization for this app is already in-flight to prevent race conditions & duplicate API calls
+    if (this.pendingCategorizations.has(name)) {
+      this.logger.log(`Categorization for "${appName}" is already in-flight. Reusing pending request...`);
+      return this.pendingCategorizations.get(name)!;
     }
 
-    return null;
+    // Create a new in-flight categorization promise
+    const categorizationPromise = (async () => {
+      try {
+        this.logger.log(`No rule found for "${appName}". Querying Gemini for auto-categorization...`);
+        const category = await this.geminiService.categorizeApp(appName, windowTitle);
+        if (category) {
+          try {
+            await this.create({
+              pattern: appName,
+              category: category,
+              source: 'ai',
+            });
+          } catch (createErr: any) {
+            const isDuplicate =
+              createErr?.errorCode === ErrorCode.CAT_DUPLICATE_PATTERN ||
+              createErr?.message?.includes('duplicate') ||
+              createErr?.code === '23505';
+
+            if (isDuplicate) {
+              this.logger.warn(`Duplicate rule insertion ignored for "${appName}"`);
+            } else {
+              throw createErr;
+            }
+          }
+          return category;
+        }
+      } catch (error) {
+        this.logger.error(`Failed to auto-categorize "${appName}" with Gemini:`, error);
+      }
+      return null;
+    })();
+
+    this.pendingCategorizations.set(name, categorizationPromise);
+
+    try {
+      return await categorizationPromise;
+    } finally {
+      this.pendingCategorizations.delete(name);
+    }
   }
 }

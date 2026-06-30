@@ -20,7 +20,7 @@ function aggregateByCategory(activities: Activity[]): CategoryData[] {
   const catMap = new Map<string, number>();
 
   for (const activity of activities) {
-    const cat = activity.category || 'Kategorisiz';
+    const cat = activity.category || 'Uncategorized';
     catMap.set(cat, (catMap.get(cat) || 0) + activity.duration);
   }
 
@@ -50,12 +50,12 @@ export function CategoryChart({ activities, isLoading }: CategoryChartProps) {
   return (
     <div className="glass-card p-6">
       <h3 className="text-sm font-medium text-charcoal-300 mb-4">
-        Kategori Dağılımı
+        Category Distribution
       </h3>
 
       {activities.length === 0 ? (
         <div className="flex items-center justify-center h-48 text-charcoal-200 text-sm">
-          Bugün henüz bir dağılım yok
+          No activity data for today yet
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={220}>
@@ -84,7 +84,7 @@ export function CategoryChart({ activities, isLoading }: CategoryChartProps) {
                 borderRadius: '8px',
                 fontSize: '13px',
               }}
-              formatter={((value: number) => [`${value} dk`, 'Süre']) as never}
+              formatter={((value: number) => [`${value} min`, 'Duration']) as never}
             />
             <Legend
               iconType="circle"

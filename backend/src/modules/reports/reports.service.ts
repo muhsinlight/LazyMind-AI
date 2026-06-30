@@ -57,7 +57,7 @@ export class ReportsService {
     if (activities.length === 0) {
       throw new AppException(
         ErrorCode.RPT_NO_DATA,
-        'Bu dönem için aktivite verisi bulunamadı. Rapor oluşturulamaz.',
+        'No activity data found for this period. Report cannot be generated.',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -100,7 +100,7 @@ export class ReportsService {
   private aggregateCategoryBreakdown(activities: any[]) {
     const catMap = new Map<string, number>();
     for (const a of activities) {
-      const cat = a.category || 'Kategorisiz';
+      const cat = a.category || 'Uncategorized';
       catMap.set(cat, (catMap.get(cat) || 0) + a.duration);
     }
     return Array.from(catMap.entries())
@@ -125,7 +125,7 @@ export class ReportsService {
       .slice(0, 5)
       .map(([name, info]) => ({
         name,
-        category: info.category || 'Kategorisiz',
+        category: info.category || 'Uncategorized',
         minutes: Math.round(info.duration / 60),
       }));
   }
@@ -211,7 +211,7 @@ export class ReportsService {
     if (!report) {
       throw new AppException(
         ErrorCode.RPT_NOT_FOUND,
-        'Rapor bulunamadı',
+        'Report not found',
         HttpStatus.NOT_FOUND,
       );
     }

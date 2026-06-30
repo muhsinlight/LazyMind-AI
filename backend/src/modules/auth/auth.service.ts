@@ -30,7 +30,7 @@ export class AuthService {
     if (existingUser) {
       throw new AuthException(
         ErrorCode.AUTH_EMAIL_EXISTS,
-        'Bu e-posta adresi zaten kayıtlı',
+        'This email address is already registered',
         HttpStatus.CONFLICT,
       );
     }
@@ -70,7 +70,7 @@ export class AuthService {
     if (!user) {
       throw new AuthException(
         ErrorCode.AUTH_INVALID_CREDENTIALS,
-        'E-posta veya şifre hatalı',
+        'Invalid email or password',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -83,7 +83,7 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new AuthException(
         ErrorCode.AUTH_INVALID_CREDENTIALS,
-        'E-posta veya şifre hatalı',
+        'Invalid email or password',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -114,7 +114,7 @@ export class AuthService {
       if (!user) {
         throw new AuthException(
           ErrorCode.AUTH_TOKEN_INVALID,
-          'Geçersiz token',
+          'Invalid token',
           HttpStatus.UNAUTHORIZED,
         );
       }
@@ -123,7 +123,7 @@ export class AuthService {
     } catch {
       throw new AuthException(
         ErrorCode.AUTH_TOKEN_EXPIRED,
-        'Geçersiz veya süresi dolmuş refresh token',
+        'Invalid or expired refresh token',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -140,7 +140,7 @@ export class AuthService {
     if (!user) {
       throw new AuthException(
         ErrorCode.DB_RECORD_NOT_FOUND,
-        'Bu e-posta adresine ait bir kullanıcı bulunamadı',
+        'No user found with this email address',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -157,7 +157,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Şifre sıfırlama kodu oluşturuldu (Konsolu kontrol edin).',
+      message: 'Password reset code generated (check the console).',
       code: code,
     };
   }
@@ -168,7 +168,7 @@ export class AuthService {
     if (!record || record.code !== code || record.expiresAt < new Date()) {
       throw new AuthException(
         ErrorCode.AUTH_TOKEN_INVALID,
-        'Geçersiz veya süresi dolmuş sıfırlama kodu',
+        'Invalid or expired reset code',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -180,7 +180,7 @@ export class AuthService {
     if (!user) {
       throw new AuthException(
         ErrorCode.DB_RECORD_NOT_FOUND,
-        'Kullanıcı bulunamadı',
+        'User not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -196,7 +196,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Şifreniz başarıyla sıfırlandı. Yeni şifrenizle giriş yapabilirsiniz.',
+      message: 'Your password has been successfully reset. You can now log in with your new password.',
     };
   }
 
@@ -212,7 +212,7 @@ export class AuthService {
     if (!user) {
       throw new AuthException(
         ErrorCode.DB_RECORD_NOT_FOUND,
-        'Kullanıcı bulunamadı',
+        'User not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -225,7 +225,7 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new AuthException(
         ErrorCode.AUTH_INVALID_CREDENTIALS,
-        'Mevcut şifreniz hatalı',
+        'Your current password is incorrect',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -239,7 +239,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Şifreniz başarıyla değiştirildi.',
+      message: 'Your password has been successfully changed.',
     };
   }
 }

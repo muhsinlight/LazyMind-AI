@@ -18,10 +18,10 @@ export default function DashboardPage() {
     <DashboardLayout>
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-          {greeting}, {user?.name?.split(' ')[0] || 'Kullanıcı'} 👋
+          {greeting}, {user?.name?.split(' ')[0] || 'User'} 👋
         </h2>
         <p className="text-charcoal-300 text-sm mt-1">
-          Bugünkü verimliliğine bir göz atalım
+          Let's take a look at your productivity today
         </p>
       </div>
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
 
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Günaydın';
-  if (hour < 18) return 'İyi öğleden sonralar';
-  return 'İyi akşamlar';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }

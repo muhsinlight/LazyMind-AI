@@ -45,32 +45,32 @@ export class GeminiService {
               reportText: {
                 type: SchemaType.STRING,
                 description:
-                  'Detaylı ve samimi bir verimlilik raporu (Türkçe, 3-5 paragraf)',
+                  'Detailed and friendly productivity report (English, 3-5 paragraphs)',
               },
               reportData: {
                 type: SchemaType.OBJECT,
                 properties: {
                   totalHours: {
                     type: SchemaType.NUMBER,
-                    description: 'Toplam süre (saat bazında)',
+                    description: 'Total duration in hours',
                   },
                   productivePercentage: {
                     type: SchemaType.NUMBER,
-                    description: 'Üretken süre yüzdesi tahmini',
+                    description: 'Estimated productive time percentage',
                   },
                   topCategory: {
                     type: SchemaType.STRING,
-                    description: 'En çok kullanılan kategori',
+                    description: 'Most used category',
                   },
                   highlights: {
                     type: SchemaType.ARRAY,
                     items: { type: SchemaType.STRING },
-                    description: 'Öne çıkan 3 madde',
+                    description: 'Top 3 highlights',
                   },
                   suggestions: {
                     type: SchemaType.ARRAY,
                     items: { type: SchemaType.STRING },
-                    description: '3 öneri',
+                    description: '3 suggestions',
                   },
                 },
                 required: [
@@ -91,19 +91,19 @@ export class GeminiService {
       const totalDuration = activities.reduce((sum, a) => sum + a.duration, 0);
       const totalHours = (totalDuration / 3600).toFixed(1);
 
-      const prompt = `Sen bir verimlilik analiz asistanısın. Kullanıcının bilgisayar kullanım verilerini analiz edip ${reportType === 'daily' ? 'günlük' : reportType === 'weekly' ? 'haftalık' : 'aylık'} bir rapor oluştur.
+      const prompt = `You are a productivity analysis assistant. Analyze the user's computer usage data and generate a ${reportType === 'daily' ? 'daily' : reportType === 'weekly' ? 'weekly' : 'monthly'} report.
 
-Kullanıcı: ${userName}
-Rapor Tipi: ${reportType}
-Toplam Süre: ${totalHours} saat
+User: ${userName}
+Report Type: ${reportType}
+Total Duration: ${totalHours} hours
 
-Kategori Bazlı Kullanım:
+Usage by Category:
 ${categorySummary}
 
-En Çok Kullanılan Uygulamalar:
+Most Used Applications:
 ${this.buildAppSummary(activities)}
 
-Lütfen belirtilen JSON şemasına uygun olarak verileri doldur.`;
+Please fill in the data according to the specified JSON schema.`;
 
       const result = await model.generateContent(prompt);
       const response = result.response;
@@ -140,19 +140,19 @@ Lütfen belirtilen JSON şemasına uygun olarak verileri doldur.`;
       this.logger.error('Gemini API error:', error);
       throw new ApiException(
         ErrorCode.RPT_GENERATION_FAILED,
-        'Rapor oluşturulurken bir hata oluştu',
+        'An error occurred while generating the report',
       );
     }
   }
 
   async categorizeApp(appName: string, windowTitle: string): Promise<string> {
     try {
-      const prompt = `Uygulama adı "${appName}" ve pencere başlığı "${windowTitle}" olan bir bilgisayar aktivitesinin kategorisini belirle.
-Kategori adı tek bir kelime veya kısa bir kelime grubu olmalıdır.
-Lütfen sadece aşağıdaki kategorilerden en uygun olanını seç veya bunlara benzer çok kısa bir Türkçe kategori adı üret:
-"Tarayıcı", "Geliştirme", "Eğlence", "Oyun", "Müzik/Eğlence", "Sosyal Medya", "İletişim", "Verimlilik", "Ofis", "Tasarım", "Sistem".
+      const prompt = `Determine the category of a computer activity with the app name "${appName}" and window title "${windowTitle}".
+The category name should be a single word or a short group of words.
+Please choose the most appropriate one from the following categories, or generate a very short English category name similar to them:
+"Browser", "Development", "Entertainment", "Gaming", "Music/Entertainment", "Social Media", "Communication", "Productivity", "Office", "Design", "System".
 
-Yanıtında sadece kategori adını döndür, başka hiçbir açıklama, cümle veya işaret (tırnak işareti vb.) ekleme.`;
+Return only the category name in your response, do not add any other explanation, sentence or characters (like quotation marks etc.).`;
 
       const model = this.genAI.getGenerativeModel({
         model: this.modelName,
@@ -166,7 +166,7 @@ Yanıtında sadece kategori adını döndür, başka hiçbir açıklama, cümle 
       return response.text().trim().replace(/['"‘“`]/g, '');
     } catch (error) {
       this.logger.error('Gemini categorization error:', error);
-      return 'Diğer';
+      return 'Other';
     }
   }
 
@@ -179,7 +179,7 @@ Yanıtında sadece kategori adını döndür, başka hiçbir açıklama, cümle 
 
     return Array.from(categories.entries())
       .sort((a, b) => b[1] - a[1])
-      .map(([cat, dur]) => `- ${cat}: ${(dur / 3600).toFixed(1)} saat`)
+      .map(([cat, dur]) => `- ${cat}: ${(dur / 3600).toFixed(1)} hours`)
       .join('\n');
   }
 
@@ -192,7 +192,7 @@ Yanıtında sadece kategori adını döndür, başka hiçbir açıklama, cümle 
     return Array.from(apps.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
-      .map(([app, dur]) => `- ${app}: ${(dur / 3600).toFixed(1)} saat`)
+      .map(([app, dur]) => `- ${app}: ${(dur / 3600).toFixed(1)} hours`)
       .join('\n');
   }
 }

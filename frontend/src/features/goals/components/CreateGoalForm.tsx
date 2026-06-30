@@ -35,21 +35,21 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
   return (
     <div className="glass-card p-6">
       <h3 className="text-lg font-display font-semibold text-charcoal-500 mb-5">
-        Yeni Hedef Oluştur
+        Create New Goal
       </h3>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Goal Type */}
         <div>
           <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-            Hedef Tipi
+            Goal Type
           </label>
           <select
             className="w-full px-3 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 focus-ring"
             {...register('goalType')}
           >
-            <option value="focus">🌿 Odaklanma (en az X dakika)</option>
-            <option value="limit">⏱️ Limit (en fazla X dakika)</option>
+            <option value="focus">🌿 Focus (at least X minutes)</option>
+            <option value="limit">⏱️ Limit (at most X minutes)</option>
           </select>
           {errors.goalType && (
             <p className="text-red-500 text-xs mt-1">
@@ -61,22 +61,22 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
         {/* Category */}
         <div>
           <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-            Kategori (opsiyonel)
+            Category (optional)
           </label>
           <input
             type="text"
-            placeholder="Örn: Kodlama, Sosyal Medya"
+            placeholder="e.g., Coding, Social Media"
             className="w-full px-3 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring"
             {...register('category')}
           />
         </div>
         <div>
           <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-            Hedef Uygulama (opsiyonel)
+            Target App (optional)
           </label>
           <input
             type="text"
-            placeholder="Örn: VS Code, Chrome"
+            placeholder="e.g., VS Code, Chrome"
             className="w-full px-3 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring"
             {...register('targetApp')}
           />
@@ -85,7 +85,7 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
         {/* Target Value */}
         <div>
           <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-            Hedef Değer (dakika / gün)
+            Target Value (minutes / day)
           </label>
           <input
             type="number"
@@ -105,7 +105,7 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
             onClick={onClose}
             className="flex-1 py-2.5 border border-warm-300 text-charcoal-400 rounded-lg text-sm font-medium hover:bg-warm-200/60 transition-colors"
           >
-            İptal
+            Cancel
           </button>
           <button
             type="submit"
@@ -117,7 +117,7 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
             ) : (
               <Plus className="w-4 h-4" />
             )}
-            Oluştur
+            Create
           </button>
         </div>
       </form>

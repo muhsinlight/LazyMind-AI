@@ -28,10 +28,10 @@ export function RegisterForm() {
             <UserPlus className="w-7 h-7 text-sage-600" />
           </div>
           <h1 className="text-2xl font-display font-semibold text-charcoal-500">
-            Hesap Oluştur
+            Create Account
           </h1>
           <p className="text-charcoal-300 mt-1 text-sm">
-            Verimliliğini takip etmeye başla
+            Start tracking your productivity
           </p>
         </div>
 
@@ -40,7 +40,7 @@ export function RegisterForm() {
           <div className="bg-red-400/10 border border-red-400/30 rounded-lg p-3 mb-6">
             <p className="text-red-500 text-sm text-center">
               {(registerMutation.error as Error)?.message ||
-                'Kayıt olurken bir hata oluştu'}
+                'An error occurred while registering'}
             </p>
           </div>
         )}
@@ -53,14 +53,14 @@ export function RegisterForm() {
               htmlFor="register-name"
               className="block text-sm font-medium text-charcoal-400 mb-1.5"
             >
-              İsim
+              Name
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
               <input
                 id="register-name"
                 type="text"
-                placeholder="Adınız"
+                placeholder="Your Name"
                 className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                 {...register('name')}
               />
@@ -76,7 +76,7 @@ export function RegisterForm() {
               htmlFor="register-email"
               className="block text-sm font-medium text-charcoal-400 mb-1.5"
             >
-              E-posta
+              Email
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -99,7 +99,7 @@ export function RegisterForm() {
               htmlFor="register-password"
               className="block text-sm font-medium text-charcoal-400 mb-1.5"
             >
-              Şifre
+              Password
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -124,7 +124,7 @@ export function RegisterForm() {
               htmlFor="register-confirm"
               className="block text-sm font-medium text-charcoal-400 mb-1.5"
             >
-              Şifre Tekrar
+              Confirm Password
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
@@ -152,22 +152,22 @@ export function RegisterForm() {
             {registerMutation.isPending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Kayıt yapılıyor...
+                Registering...
               </>
             ) : (
-              'Kayıt Ol'
+              'Register'
             )}
           </button>
         </form>
 
         {/* Footer link */}
         <p className="text-center text-sm text-charcoal-300 mt-6">
-          Zaten hesabın var mı?{' '}
+          Already have an account?{' '}
           <Link
             to="/login"
             className="text-terra-500 hover:text-terra-600 font-medium transition-colors"
           >
-            Giriş Yap
+            Log In
           </Link>
         </p>
       </div>

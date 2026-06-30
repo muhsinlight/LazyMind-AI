@@ -51,7 +51,7 @@ export class GoalsService {
     if (!goal) {
       throw new AppException(
         ErrorCode.GOAL_NOT_FOUND,
-        'Hedef bulunamadı',
+        'Goal not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -67,7 +67,7 @@ export class GoalsService {
     if (!existing) {
       throw new AppException(
         ErrorCode.GOAL_NOT_FOUND,
-        'Hedef bulunamadı',
+        'Goal not found',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -96,7 +96,7 @@ export class GoalsService {
     if (!goal) {
       throw new AppException(
         ErrorCode.GOAL_NOT_FOUND,
-        'Hedef bulunamadı',
+        'Goal not found',
         HttpStatus.NOT_FOUND,
       );
     }

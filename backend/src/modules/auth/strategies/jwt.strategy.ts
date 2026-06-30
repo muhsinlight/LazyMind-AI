@@ -29,7 +29,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!user) {
       throw new AuthException(
         ErrorCode.AUTH_TOKEN_INVALID,
-        'Bu tokena ait geçerli bir kullanıcı bulunamadı',
+        'No valid user found for this token',
         HttpStatus.UNAUTHORIZED,
       );
     }

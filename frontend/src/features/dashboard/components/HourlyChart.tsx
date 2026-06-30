@@ -48,12 +48,12 @@ export function HourlyChart({ activities, isLoading }: HourlyChartProps) {
   return (
     <div className="glass-card p-6">
       <h3 className="text-sm font-medium text-charcoal-300 mb-4">
-        Saatlik Aktivite
+        Hourly Activity
       </h3>
 
       {activities.length === 0 ? (
         <div className="flex items-center justify-center h-48 text-charcoal-200 text-sm">
-          Henüz bugün için aktivite kaydı yok
+          No activity records for today yet
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={200}>
@@ -73,7 +73,7 @@ export function HourlyChart({ activities, isLoading }: HourlyChartProps) {
               tick={{ fontSize: 11, fill: '#7D807E' }}
               axisLine={false}
               tickLine={false}
-              unit=" dk"
+              unit=" min"
             />
             <Tooltip
               contentStyle={{
@@ -82,7 +82,7 @@ export function HourlyChart({ activities, isLoading }: HourlyChartProps) {
                 borderRadius: '8px',
                 fontSize: '13px',
               }}
-              formatter={((value: number) => [`${value} dakika`, 'Aktif Süre']) as never}
+              formatter={((value: number) => [`${value} minutes`, 'Active Duration']) as never}
             />
             <Bar
               dataKey="minutes"

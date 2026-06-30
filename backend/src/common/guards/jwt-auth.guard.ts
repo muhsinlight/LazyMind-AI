@@ -29,7 +29,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (err || !user) {
       throw new AuthException(
         ErrorCode.AUTH_UNAUTHORIZED,
-        'Bu işlemi gerçekleştirmek için giriş yapmalısınız',
+        'You must be logged in to perform this action',
       );
     }
     return user;

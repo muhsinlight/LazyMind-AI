@@ -6,9 +6,9 @@ import { useReports, useGenerateReport } from '@/features/reports/hooks/useRepor
 import type { Report } from '@/shared/types';
 
 const reportTypes = [
-  { value: 'daily', label: '📅 Günlük', description: 'Bugünün özeti' },
-  { value: 'weekly', label: '📊 Haftalık', description: 'Son 7 günün analizi' },
-  { value: 'monthly', label: '📈 Aylık', description: 'Son 30 günün raporu' },
+  { value: 'daily', label: '📅 Daily', description: "Today's summary" },
+  { value: 'weekly', label: '📊 Weekly', description: 'Last 7 days analysis' },
+  { value: 'monthly', label: '📈 Monthly', description: 'Last 30 days report' },
 ] as const;
 
 export default function ReportsPage() {
@@ -22,10 +22,10 @@ export default function ReportsPage() {
     <DashboardLayout>
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-          Yapay Zeka Raporları ✨
+          AI Reports ✨
         </h2>
         <p className="text-charcoal-300 text-sm mt-1">
-          Gemini ile oluşturulmuş kişisel verimlilik analizlerin
+          Personal productivity analysis generated with Gemini
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export default function ReportsPage() {
       {generateMutation.isError && (
         <div className="bg-red-400/10 border border-red-400/30 rounded-lg p-3 mb-6">
           <p className="text-red-500 text-sm text-center">
-            Rapor oluşturulurken bir hata oluştu. Yeterli aktivite verisi olduğundan emin olun.
+            An error occurred while generating the report. Make sure you have enough activity data.
           </p>
         </div>
       )}
@@ -82,7 +82,7 @@ export default function ReportsPage() {
       {/* Report history */}
       <div>
         <h3 className="text-lg font-display font-semibold text-charcoal-500 mb-4">
-          Rapor Geçmişi
+          Report History
         </h3>
 
         {isLoading ? (
@@ -104,10 +104,10 @@ export default function ReportsPage() {
             {reports.map((report) => {
               const typeLabel =
                 report.reportType === 'daily'
-                  ? 'Günlük'
+                  ? 'Daily'
                   : report.reportType === 'weekly'
-                    ? 'Haftalık'
-                    : 'Aylık';
+                    ? 'Weekly'
+                    : 'Monthly';
 
               return (
                 <button
@@ -125,11 +125,11 @@ export default function ReportsPage() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium text-charcoal-500">
-                        {typeLabel} Rapor
+                        {typeLabel} Report
                       </p>
                       <div className="flex items-center gap-1 text-xs text-charcoal-300 mt-0.5">
                         <Calendar className="w-3 h-3" />
-                        {new Date(report.createdAt).toLocaleDateString('tr-TR', {
+                        {new Date(report.createdAt).toLocaleDateString('en-US', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',
@@ -147,10 +147,10 @@ export default function ReportsPage() {
               <FileText className="w-7 h-7 text-charcoal-200" />
             </div>
             <h3 className="text-lg font-display font-medium text-charcoal-400 mb-1">
-              Henüz rapor yok
+              No reports yet
             </h3>
             <p className="text-charcoal-300 text-sm">
-              Yukarıdaki butonlardan birini kullanarak ilk raporunu oluştur!
+              Generate your first report using one of the buttons above!
             </p>
           </div>
         )}

@@ -9,12 +9,12 @@ import { api } from '@/shared/lib/axios';
 
 const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Mevcut şifre gereklidir'),
-    newPassword: z.string().min(6, 'Yeni şifre en az 6 karakter olmalıdır'),
-    confirmPassword: z.string().min(1, 'Şifre onayı gereklidir'),
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+    confirmPassword: z.string().min(1, 'Confirm password is required'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Yeni şifreler uyuşmuyor',
+    message: 'New passwords do not match',
     path: ['confirmPassword'],
   });
 
@@ -44,10 +44,10 @@ export default function ProfilePage() {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      setSuccessMessage((response as any)?.message || 'Şifreniz başarıyla değiştirildi.');
+      setSuccessMessage((response as any)?.message || 'Your password has been successfully changed.');
       reset();
     } catch (err: any) {
-      setErrorMessage(err.message || 'Şifre değiştirilirken bir hata oluştu.');
+      setErrorMessage(err.message || 'An error occurred while changing password.');
     } finally {
       setIsPending(false);
     }
@@ -57,10 +57,10 @@ export default function ProfilePage() {
     <DashboardLayout>
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-          Profil Ayarları ⚙️
+          Profile Settings ⚙️
         </h2>
         <p className="text-charcoal-300 text-sm mt-1">
-          Hesap bilgilerini yönet ve şifreni güncelle
+          Manage account info and update password
         </p>
       </div>
 
@@ -71,11 +71,11 @@ export default function ProfilePage() {
             <div className="w-20 h-20 bg-sage-100 rounded-full flex items-center justify-center text-sage-600 font-semibold text-3xl mb-4 shadow-inner">
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </div>
-            <h3 className="text-lg font-semibold text-charcoal-500">{user?.name || 'Kullanıcı'}</h3>
+            <h3 className="text-lg font-semibold text-charcoal-500">{user?.name || 'User'}</h3>
             <p className="text-sm text-charcoal-300 mt-1">{user?.email || ''}</p>
             <div className="w-full border-t border-warm-200 mt-6 pt-4 text-left">
               <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-warm-200 text-charcoal-400">
-                Rol: Standart Kullanıcı
+                Role: Standard User
               </span>
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function ProfilePage() {
           <div className="glass-card p-8">
             <h3 className="text-lg font-display font-semibold text-charcoal-500 mb-6 flex items-center gap-2">
               <Lock className="w-5 h-5 text-terra-500" />
-              Şifre Değiştir
+              Change Password
             </h3>
             {successMessage && (
               <div className="bg-sage-50 border border-sage-200 text-sage-700 rounded-lg p-4 mb-6 flex items-start gap-3">
@@ -103,13 +103,13 @@ export default function ProfilePage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Mevcut Şifre
+                  Current Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
                   <input
                     type="password"
-                    placeholder="Mevcut şifrenizi girin"
+                    placeholder="Enter your current password"
                     className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                     {...register('currentPassword')}
                   />
@@ -122,13 +122,13 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Yeni Şifre
+                  New Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
                   <input
                     type="password"
-                    placeholder="En az 6 karakter girin"
+                    placeholder="Enter at least 6 characters"
                     className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                     {...register('newPassword')}
                   />
@@ -141,13 +141,13 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-charcoal-400 mb-1.5">
-                  Yeni Şifre Onayla
+                  Confirm New Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-200" />
                   <input
                     type="password"
-                    placeholder="Yeni şifrenizi tekrar girin"
+                    placeholder="Re-enter your new password"
                     className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                     {...register('confirmPassword')}
                   />
@@ -168,10 +168,10 @@ export default function ProfilePage() {
                   {isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Güncelleniyor...
+                      Updating...
                     </>
                   ) : (
-                    'Şifreyi Güncelle'
+                    'Update Password'
                   )}
                 </button>
               </div>

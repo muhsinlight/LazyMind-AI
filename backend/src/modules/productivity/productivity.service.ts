@@ -37,7 +37,7 @@ export class ProductivityService {
     if (activities.length === 0) {
       throw new AppException(
         ErrorCode.PRD_NOT_FOUND,
-        'Bu tarih için aktivite verisi bulunamadı',
+        'No activity data found for this date',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -156,7 +156,7 @@ export class ProductivityService {
       try {
         return await this.calculateScore(userId, dayStart.toISOString());
       } catch {
-        return { score: null, message: 'Bugün için henüz puan hesaplanmamış' };
+        return { score: null, message: 'No score has been calculated for today yet' };
       }
     }
 

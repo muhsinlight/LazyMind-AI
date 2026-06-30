@@ -21,7 +21,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const correlationId = request['correlationId'];
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Sunucu tarafinda beklenmeyen bir hata olustu';
+    let message = 'An unexpected server error occurred';
     let errorCode: ErrorCode | string = ErrorCode.INTERNAL_SERVER_ERROR;
     let details: any = null;
 
@@ -48,7 +48,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       ) {
         errorCode = ErrorCode.VAL_INVALID_INPUT;
         details = (res as any).message;
-        message = 'Girdi verileri doğrulanamadı';
+        message = 'Input data validation failed';
       } else {
         switch (statusCode) {
           case HttpStatus.UNAUTHORIZED:
