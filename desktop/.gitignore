@@ -1,0 +1,13 @@
+# Node modules
+node_modules/
+
+# Package files
+package.json
+package-lock.json
+
+# Config file containing credentials
+config.json
+
+# Logs
+*.log
+powershell_debug.log
