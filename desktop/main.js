@@ -1,9 +1,20 @@
+/**
+ * LazyMind Desktop Tracker Daemon - Main Entry Point
+ * 
+ * Boot sequence:
+ * 1. Load config (apiUrl only - no passwords on disk)
+ * 2. Try restoring session from OS credential vault
+ * 3. If no stored session, launch interactive CLI login wizard
+ * 4. Start tracking engine, PowerShell watcher, and sync scheduler
+ */
 const { loadConfig } = require('./services/config');
 const { consoleLog } = require('./services/logger');
 const { startEngine, stopEngine, handleWatcherData } = require('./services/engine');
 const { startPowerShellWatcher, stopPowerShellWatcher } = require('./services/watcher');
 const { startSyncScheduler, stopSyncScheduler } = require('./services/sync');
 const auth = require('./services/auth');
+const credentialStore = require('./services/credential-store');
+const { runLoginWizard } = require('./services/login-wizard');
 
 let isQuitting = false;
 
@@ -12,6 +23,7 @@ async function bootstrap() {
   consoleLog('       LAZYMIND TRACKER DAEMON READY         ');
   consoleLog('=============================================');
 
+  // --- Step 1: Load config (apiUrl only) ---
   const config = loadConfig();
   if (!config) {
     consoleLog('❌ App terminated due to configuration error.');
@@ -19,15 +31,34 @@ async function bootstrap() {
     return;
   }
 
-  const authSuccess = await auth.loginAndStart(config);
-  if (!authSuccess) {
-    consoleLog('⚠️ Starting in Offline Buffer mode. Will attempt login on sync.');
-    auth.setAccessToken('offline'); 
+  // --- Step 2: Try restoring session from OS credential vault ---
+  let authenticated = false;
+
+  const hasSession = await credentialStore.hasStoredSession();
+  if (hasSession) {
+    consoleLog('🔐 Found stored session in OS credential vault. Validating...');
+    authenticated = await auth.initFromCredentialStore(config.apiUrl);
   }
 
-  // Start engine, powershell watcher and scheduler
+  // --- Step 3: If no valid session, launch login wizard ---
+  if (!authenticated) {
+    consoleLog('🔐 No valid session found. Starting login wizard...');
+    const loginResult = await runLoginWizard(config.apiUrl);
+    if (loginResult.success) {
+      auth.setAccessToken(loginResult.accessToken);
+      auth.setRefreshToken(loginResult.refreshToken);
+      authenticated = true;
+    }
+  }
+
+  if (!authenticated) {
+    consoleLog('⚠️ Starting in Offline Buffer mode. Will attempt login on next sync.');
+    auth.setAccessToken('offline');
+  }
+
+  // --- Step 4: Start engine, watcher, and sync scheduler ---
   startEngine();
-  
+
   startPowerShellWatcher(
     (data) => handleWatcherData(data),
     () => {
@@ -50,11 +81,11 @@ function shutdown() {
   if (isQuitting) return;
   isQuitting = true;
   consoleLog('🛑 Shutting down LazyMind Tracker Daemon...');
-  
+
   stopPowerShellWatcher();
   stopEngine();
   stopSyncScheduler();
-  
+
   consoleLog('👋 Tracker terminated.');
   process.exit(0);
 }

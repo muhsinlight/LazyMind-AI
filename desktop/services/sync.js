@@ -92,7 +92,7 @@ async function runSync(config) {
           }
         } else {
           consoleLog('❌ Refresh token expired. Attempting full re-login...');
-          const reloginSuccess = await auth.loginAndStart(config);
+          const reloginSuccess = await auth.reLogin(config.apiUrl);
           if (reloginSuccess) {
             tokenToUse = auth.getAccessToken();
             try {
