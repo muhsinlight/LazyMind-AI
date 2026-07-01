@@ -1,0 +1,9 @@
+packages:
+  - 'backend'
+  - 'frontend'
+  - 'desktop'
+allowBuilds:
+  bcrypt: true
+  esbuild: true
+  keytar: true
+  unrs-resolver: true

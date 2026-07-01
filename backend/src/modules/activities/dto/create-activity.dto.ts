@@ -13,7 +13,6 @@ export class CreateActivityDto {
   appName: string;
 
   @IsString()
-  @IsNotEmpty()
   windowTitle: string;
 
   @IsOptional()
@@ -38,7 +37,6 @@ export class LiveActivityDto {
   appName: string;
 
   @IsString()
-  @IsNotEmpty()
   windowTitle: string;
 }
 

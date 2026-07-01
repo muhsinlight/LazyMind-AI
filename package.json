@@ -1,0 +1,20 @@
+{
+  "name": "lazymind-ai-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Root workspace for LazyMind AI",
+  "scripts": {
+    "dev:backend": "pnpm -C backend start:dev",
+    "dev:frontend": "pnpm -C frontend dev",
+    "dev:desktop": "pnpm -C desktop start",
+    "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\" \"pnpm run dev:desktop\"",
+    "build:backend": "pnpm -C backend build",
+    "build:frontend": "pnpm -C frontend build",
+    "build:desktop": "pnpm -C desktop build",
+    "build": "pnpm run build:backend && pnpm run build:frontend && pnpm run build:desktop",
+    "db:migrate": "pnpm -C backend db:migrate"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
