@@ -1,22 +1,26 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { socket } from '@/shared/lib/socket';
 import { useAuthStore } from '@/features/auth/store/authStore';
+
+let activeConnections = 0;
+
 export function useSocket() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const isConnectedRef = useRef(false);
 
   useEffect(() => {
-    if (isAuthenticated && !isConnectedRef.current) {
-      socket.connect();
-      isConnectedRef.current = true;
-    }
-
-    return () => {
-      if (isConnectedRef.current) {
-        socket.disconnect();
-        isConnectedRef.current = false;
+    if (isAuthenticated) {
+      activeConnections++;
+      if (!socket.connected) {
+        socket.connect();
       }
-    };
+
+      return () => {
+        activeConnections--;
+        if (activeConnections <= 0) {
+          socket.disconnect();
+        }
+      };
+    }
   }, [isAuthenticated]);
 
   const subscribe = useCallback(
