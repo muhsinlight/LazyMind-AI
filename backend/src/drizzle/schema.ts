@@ -159,3 +159,38 @@ export const userCategoryWeights = pgTable(
       .where(sql`user_id IS NULL`),
   }),
 );
+
+export const dailyActivitySummaries = pgTable(
+  'daily_activity_summaries',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    date: timestamp('date').notNull(),
+    appName: text('app_name').notNull(),
+    category: text('category'),
+    totalDuration: integer('total_duration').notNull().default(0),
+    sessionCount: integer('session_count').notNull().default(0),
+    firstSeen: timestamp('first_seen'),
+    lastSeen: timestamp('last_seen'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdDateIdx: index('daily_summaries_user_id_date_idx').on(
+      table.userId,
+      table.date,
+    ),
+    userIdDateAppUnique: unique('daily_summaries_user_date_app_unique').on(
+      table.userId,
+      table.date,
+      table.appName,
+    ),
+    userIdCategoryDateIdx: index('daily_summaries_user_category_date_idx').on(
+      table.userId,
+      table.category,
+      table.date,
+    ),
+  }),
+);
+
