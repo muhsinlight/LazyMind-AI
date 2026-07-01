@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import type { Activity } from '@/shared/types';
 import type { CategoryData } from '../types';
+import { useThemeStore } from '@/shared/store/themeStore';
 
 interface CategoryChartProps {
   activities: Activity[];
@@ -34,6 +35,8 @@ function aggregateByCategory(activities: Activity[]): CategoryData[] {
 }
 
 export function CategoryChart({ activities, isLoading }: CategoryChartProps) {
+  const isDark = useThemeStore((s) => s.theme === 'dark');
+
   if (isLoading) {
     return (
       <div className="glass-card p-6">
@@ -79,17 +82,19 @@ export function CategoryChart({ activities, isLoading }: CategoryChartProps) {
             </Pie>
             <Tooltip
               contentStyle={{
-                background: '#FEFCF9',
-                border: '1px solid #E8DDD0',
+                background: isDark ? '#1C1E1D' : '#FEFCF9',
+                border: isDark ? '1px solid #2F3331' : '1px solid #E8DDD0',
                 borderRadius: '8px',
                 fontSize: '13px',
               }}
+              itemStyle={{ color: isDark ? '#E2E8E5' : '#2C302E' }}
+              labelStyle={{ color: isDark ? '#9EADA7' : '#7D807E' }}
               formatter={((value: number) => [`${value} min`, 'Duration']) as never}
             />
             <Legend
               iconType="circle"
               iconSize={8}
-              wrapperStyle={{ fontSize: '12px', color: '#4E524F' }}
+              wrapperStyle={{ fontSize: '12px', color: isDark ? '#C2C9C6' : '#4E524F' }}
             />
           </PieChart>
         </ResponsiveContainer>

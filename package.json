@@ -7,7 +7,7 @@
     "dev:backend": "pnpm -C backend start:dev",
     "dev:frontend": "pnpm -C frontend dev",
     "dev:desktop": "pnpm -C desktop start",
-    "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\" \"pnpm run dev:desktop\"",
+    "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
     "build:backend": "pnpm -C backend build",
     "build:frontend": "pnpm -C frontend build",
     "build:desktop": "pnpm -C desktop build",

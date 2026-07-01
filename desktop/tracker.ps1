@@ -2,6 +2,9 @@ param (
     [int]$IdleThresholdSecs = 180
 )
 
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+
 $source = @"
 using System;
 using System.Runtime.InteropServices;

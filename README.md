@@ -79,10 +79,16 @@ Bu yüzden **sadece ilk kuruluma özel olarak** şu adımları izleyin:
 
 ## 🚀 Projeyi Başlatma
 
-Kurulum tamamlandıktan sonra, kök dizinde aşağıdaki komutu çalıştırarak tüm sistemleri (Backend, Frontend, Desktop Tracker) aynı anda başlatabilirsiniz:
+Kurulum tamamlandıktan sonra, kök dizinde aşağıdaki komutu çalıştırarak sunucu ve arayüz servislerini (Backend ve Frontend) aynı anda başlatabilirsiniz:
 
 ```bash
 pnpm run dev
+```
+
+Masaüstü takip istemcisini (Desktop Tracker) ise logları gözlemleyebilmek ve gerektiğinde giriş yapabilmek için **ayrı bir terminal penceresinde** başlatmalısınız:
+
+```bash
+pnpm run dev:desktop
 ```
 
 ---
@@ -91,9 +97,9 @@ pnpm run dev
 
 | Komut | Açıklama |
 | :--- | :--- |
-| `pnpm run dev` | Tüm sistemi (Backend, Frontend, Desktop) tek seferde başlatır. |
+| `pnpm run dev` | Sunucu ve arayüz servislerini (Backend & Frontend) tek seferde başlatır. |
 | `pnpm run dev:backend` | Sadece backend uygulamasını izleme modunda başlatır. |
 | `pnpm run dev:frontend` | Sadece frontend arayüzünü geliştirme modunda başlatır. |
-| `pnpm run dev:desktop` | Masaüstü takip istemcisini başlatır. |
+| `pnpm run dev:desktop` | Masaüstü takip istemcisini (Desktop Tracker) başlatır. |
 | `pnpm run build` | Üretim (production) ortamı için projeleri derler. |
 | `pnpm run db:migrate` | Veritabanı tablolarını günceller. |

@@ -17,6 +17,7 @@ import {
   YAxis,
   CartesianGrid,
 } from 'recharts';
+import { useThemeStore } from '@/shared/store/themeStore';
 
 interface ReportViewerProps {
   report: Report;
@@ -25,6 +26,7 @@ interface ReportViewerProps {
 const COLORS = ['#D37B5D', '#8EA885', '#708A9C', '#E5A080', '#587250', '#5A7386', '#B5C7D3'];
 
 export function ReportViewer({ report }: ReportViewerProps) {
+  const isDark = useThemeStore((s) => s.theme === 'dark');
   const [activeTab, setActiveTab] = useState<'ai' | 'stats'>('ai');
   const data = report.reportData;
   const typeLabel =
@@ -61,9 +63,9 @@ export function ReportViewer({ report }: ReportViewerProps) {
         <div className="flex bg-warm-100 p-1 rounded-xl self-start sm:self-center">
           <button
             onClick={() => setActiveTab('ai')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'ai'
-                ? 'bg-white text-charcoal-500 shadow-sm font-semibold'
+                ? 'bg-white dark:bg-warm-50 text-charcoal-500 shadow-sm font-semibold'
                 : 'text-charcoal-300 hover:text-charcoal-500'
             }`}
           >
@@ -72,9 +74,9 @@ export function ReportViewer({ report }: ReportViewerProps) {
           </button>
           <button
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'stats'
-                ? 'bg-white text-charcoal-500 shadow-sm font-semibold'
+                ? 'bg-white dark:bg-warm-50 text-charcoal-500 shadow-sm font-semibold'
                 : 'text-charcoal-300 hover:text-charcoal-500'
             }`}
           >
@@ -206,11 +208,13 @@ export function ReportViewer({ report }: ReportViewerProps) {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            background: '#FEFCF9',
-                            border: '1px solid #E8DDD0',
+                            background: isDark ? '#1C1E1D' : '#FEFCF9',
+                            border: isDark ? '1px solid #2F3331' : '1px solid #E8DDD0',
                             borderRadius: '8px',
                             fontSize: '13px',
                           }}
+                          itemStyle={{ color: isDark ? '#E2E8E5' : '#2C302E' }}
+                          labelStyle={{ color: isDark ? '#9EADA7' : '#7D807E' }}
                           formatter={((value: any) => [`${value} min`, 'Duration']) as any}
                         />
                         <Legend
@@ -219,7 +223,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
                           layout="horizontal"
                           verticalAlign="bottom"
                           align="center"
-                          wrapperStyle={{ fontSize: '11px', color: '#4E524F', paddingTop: '10px' }}
+                          wrapperStyle={{ fontSize: '11px', color: isDark ? '#C2C9C6' : '#4E524F', paddingTop: '10px' }}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -236,34 +240,36 @@ export function ReportViewer({ report }: ReportViewerProps) {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={data.trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E8DDD0" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#2F3331' : '#E8DDD0'} vertical={false} />
                         <XAxis
                           dataKey="label"
-                          tick={{ fontSize: 10, fill: '#7D807E' }}
-                          axisLine={{ stroke: '#E8DDD0' }}
+                          tick={{ fontSize: 10, fill: isDark ? '#9EADA7' : '#7D807E' }}
+                          axisLine={{ stroke: isDark ? '#2F3331' : '#E8DDD0' }}
                           tickLine={false}
                         />
                         <YAxis
-                          tick={{ fontSize: 10, fill: '#7D807E' }}
+                          tick={{ fontSize: 10, fill: isDark ? '#9EADA7' : '#7D807E' }}
                           axisLine={false}
                           tickLine={false}
                           unit=" min"
                         />
                         <Tooltip
                           contentStyle={{
-                            background: '#FEFCF9',
-                            border: '1px solid #E8DDD0',
+                            background: isDark ? '#1C1E1D' : '#FEFCF9',
+                            border: isDark ? '1px solid #2F3331' : '1px solid #E8DDD0',
                             borderRadius: '8px',
                             fontSize: '13px',
                           }}
+                          itemStyle={{ color: isDark ? '#E2E8E5' : '#2C302E' }}
+                          labelStyle={{ color: isDark ? '#9EADA7' : '#7D807E' }}
                           formatter={((value: any) => [`${value} min`, 'Duration']) as any}
                         />
                         <Line
                           type="monotone"
                           dataKey="minutes"
-                          stroke="#D37B5D"
+                          stroke={isDark ? '#E88358' : '#D37B5D'}
                           strokeWidth={2}
-                          dot={{ r: 3, stroke: '#FEFCF9', strokeWidth: 1.5, fill: '#D37B5D' }}
+                          dot={{ r: 3, stroke: isDark ? '#1C1E1D' : '#FEFCF9', strokeWidth: 1.5, fill: isDark ? '#E88358' : '#D37B5D' }}
                           activeDot={{ r: 5 }}
                         />
                       </LineChart>

@@ -1,54 +1,142 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ===== LazyMind AI — Warm & Human-Centric Design System ===== */
 
+:root {
+  /* Light mode palette values */
+  --warm-50: #FEFCF9;
+  --warm-100: #FAF6F0;
+  --warm-200: #F3ECE1;
+  --warm-300: #E8DDD0;
+  --warm-400: #D6C8B5;
+
+  --terra-50: #FDF5F1;
+  --terra-100: #F9E6DC;
+  --terra-200: #F0C4AE;
+  --terra-300: #E5A080;
+  --terra-400: #D37B5D;
+  --terra-500: #C06842;
+  --terra-600: #A45535;
+  --terra-700: #854430;
+
+  --sage-50: #F3F6F2;
+  --sage-100: #E2EAE0;
+  --sage-200: #C5D5C0;
+  --sage-300: #A3BD9C;
+  --sage-400: #8EA885;
+  --sage-500: #6E8E65;
+  --sage-600: #587250;
+  --sage-700: #465C41;
+
+  --mblue-50: #F0F4F6;
+  --mblue-100: #DAE3E9;
+  --mblue-200: #B5C7D3;
+  --mblue-300: #8FA8B9;
+  --mblue-400: #708A9C;
+  --mblue-500: #5A7386;
+  --mblue-600: #475C6B;
+  --mblue-700: #384A56;
+
+  --charcoal-50: #F4F4F4;
+  --charcoal-100: #E0E1E0;
+  --charcoal-200: #B0B2B1;
+  --charcoal-300: #7D807E;
+  --charcoal-400: #4E524F;
+  --charcoal-500: #2C302E;
+  --charcoal-600: #1F2220;
+  --charcoal-700: #141615;
+}
+
+.dark {
+  /* Dark mode palette values — Warm Slate & Charcoal */
+  --warm-50: #1C1E1D;   /* Dark Card bg */
+  --warm-100: #121413;  /* Dark Page bg */
+  --warm-200: #262928;  /* Darker interactive elements / hover */
+  --warm-300: #2F3331;  /* Dark border / divider */
+  --warm-400: #3E4341;  /* More visible dark border / secondary details */
+
+  --charcoal-50: #1A1C1B;   /* Dark background slots */
+  --charcoal-100: #252827;  /* Slightly lighter dark bg slots */
+  --charcoal-200: #707573;  /* Muted dark labels */
+  --charcoal-300: #9EADA7;  /* Secondary text color (light soft gray/teal) */
+  --charcoal-400: #C2C9C6;  /* Body text color */
+  --charcoal-500: #E2E8E5;  /* Main text / titles */
+  --charcoal-600: #ECEFEF;  /* Important header text */
+  --charcoal-700: #FFFFFF;  /* White highlights */
+
+  --terra-50: #2F1E19;    /* Deep dark terracotta glow */
+  --terra-100: #4A271C;   /* Deep terracotta container bg */
+  --terra-200: #733E2B;   /* Dark terracotta active border */
+  --terra-300: #A8593C;   /* Muted terracotta primary */
+  --terra-400: #D86F45;   /* Softer terra text / button */
+  --terra-500: #E88358;   /* Primary glow */
+  --terra-600: #F39B75;   /* Softer terra text */
+  --terra-700: #FBD7C7;   /* Light peach highlight */
+
+  --sage-50: #172116;     /* Deep sage bg glow */
+  --sage-100: #243522;    /* Dark sage container */
+  --sage-200: #395236;    /* Dark green border */
+  --sage-300: #577852;    /* Sage border / indicator */
+  --sage-400: #7DA675;    /* Softer sage button text */
+  --sage-500: #8EB785;    /* Active green */
+  --sage-600: #AFCEAA;    /* Bright text sage */
+  --sage-700: #E6F2E4;    /* Light green highlight */
+
+  --mblue-50: #162026;
+  --mblue-100: #24333D;
+  --mblue-200: #374D5C;
+  --mblue-300: #4F6B7F;
+  --mblue-400: #6D8FA6;
+  --mblue-500: #88ABB8;
+  --mblue-600: #A8C9D4;
+  --mblue-700: #E2F0F5;
+}
+
 @theme {
-  /* Warm Beige Backgrounds */
-  --color-warm-50: #FEFCF9;
-  --color-warm-100: #FAF6F0;
-  --color-warm-200: #F3ECE1;
-  --color-warm-300: #E8DDD0;
-  --color-warm-400: #D6C8B5;
+  /* Theme variables mapping to CSS custom properties */
+  --color-warm-50: var(--warm-50);
+  --color-warm-100: var(--warm-100);
+  --color-warm-200: var(--warm-200);
+  --color-warm-300: var(--warm-300);
+  --color-warm-400: var(--warm-400);
 
-  /* Terracotta (Primary) */
-  --color-terra-50: #FDF5F1;
-  --color-terra-100: #F9E6DC;
-  --color-terra-200: #F0C4AE;
-  --color-terra-300: #E5A080;
-  --color-terra-400: #D37B5D;
-  --color-terra-500: #C06842;
-  --color-terra-600: #A45535;
-  --color-terra-700: #854430;
+  --color-terra-50: var(--terra-50);
+  --color-terra-100: var(--terra-100);
+  --color-terra-200: var(--terra-200);
+  --color-terra-300: var(--terra-300);
+  --color-terra-400: var(--terra-400);
+  --color-terra-500: var(--terra-500);
+  --color-terra-600: var(--terra-600);
+  --color-terra-700: var(--terra-700);
 
-  /* Sage Green (Secondary) */
-  --color-sage-50: #F3F6F2;
-  --color-sage-100: #E2EAE0;
-  --color-sage-200: #C5D5C0;
-  --color-sage-300: #A3BD9C;
-  --color-sage-400: #8EA885;
-  --color-sage-500: #6E8E65;
-  --color-sage-600: #587250;
-  --color-sage-700: #465C41;
+  --color-sage-50: var(--sage-50);
+  --color-sage-100: var(--sage-100);
+  --color-sage-200: var(--sage-200);
+  --color-sage-300: var(--sage-300);
+  --color-sage-400: var(--sage-400);
+  --color-sage-500: var(--sage-500);
+  --color-sage-600: var(--sage-600);
+  --color-sage-700: var(--sage-700);
 
-  /* Muted Blue (Accent) */
-  --color-mblue-50: #F0F4F6;
-  --color-mblue-100: #DAE3E9;
-  --color-mblue-200: #B5C7D3;
-  --color-mblue-300: #8FA8B9;
-  --color-mblue-400: #708A9C;
-  --color-mblue-500: #5A7386;
-  --color-mblue-600: #475C6B;
-  --color-mblue-700: #384A56;
+  --color-mblue-50: var(--mblue-50);
+  --color-mblue-100: var(--mblue-100);
+  --color-mblue-200: var(--mblue-200);
+  --color-mblue-300: var(--mblue-300);
+  --color-mblue-400: var(--mblue-400);
+  --color-mblue-500: var(--mblue-500);
+  --color-mblue-600: var(--mblue-600);
+  --color-mblue-700: var(--mblue-700);
 
-  /* Charcoal (Text) */
-  --color-charcoal-50: #F4F4F4;
-  --color-charcoal-100: #E0E1E0;
-  --color-charcoal-200: #B0B2B1;
-  --color-charcoal-300: #7D807E;
-  --color-charcoal-400: #4E524F;
-  --color-charcoal-500: #2C302E;
-  --color-charcoal-600: #1F2220;
-  --color-charcoal-700: #141615;
+  --color-charcoal-50: var(--charcoal-50);
+  --color-charcoal-100: var(--charcoal-100);
+  --color-charcoal-200: var(--charcoal-200);
+  --color-charcoal-300: var(--charcoal-300);
+  --color-charcoal-400: var(--charcoal-400);
+  --color-charcoal-500: var(--charcoal-500);
+  --color-charcoal-600: var(--charcoal-600);
+  --color-charcoal-700: var(--charcoal-700);
 
   /* Amber Warning */
   --color-amber-400: #F59E0B;
@@ -73,7 +161,7 @@
 /* ===== Global Base Styles ===== */
 
 body {
-  @apply bg-warm-100 text-charcoal-500 font-sans antialiased;
+  @apply bg-warm-100 text-charcoal-500 font-sans antialiased transition-colors duration-200;
   min-height: 100vh;
 }
 
@@ -98,7 +186,11 @@ body {
 /* ===== Glass Card Effect ===== */
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-sm border border-warm-300/50 rounded-xl shadow-sm;
+  @apply bg-white/70 backdrop-blur-sm border border-warm-300/50 rounded-xl shadow-sm transition-all duration-200;
+}
+
+.dark .glass-card {
+  @apply bg-warm-50/50 border-warm-300/30 shadow-none;
 }
 
 /* ===== Focus Ring ===== */
@@ -107,8 +199,35 @@ body {
   @apply focus:outline-none focus:ring-2 focus:ring-terra-400/40 focus:ring-offset-2 focus:ring-offset-warm-100;
 }
 
+.dark .focus-ring {
+  @apply focus:ring-offset-warm-100;
+}
+
 /* ===== Skeleton Loading ===== */
 
 .skeleton {
   @apply bg-warm-300/50 animate-pulse rounded-md;
 }
+
+/* ===== Markdown Prose Styles ===== */
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  @apply font-semibold text-charcoal-600 mb-2 mt-4 first:mt-0;
+}
+
+.prose p {
+  @apply mb-3 last:mb-0;
+}
+
+.prose ul, .prose ol {
+  @apply pl-5 mb-3 list-disc;
+}
+
+.prose li {
+  @apply mb-1;
+}
+
+.prose strong {
+  @apply font-bold text-charcoal-600;
+}
+

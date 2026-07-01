@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import type { Activity } from '@/shared/types';
 import type { HourlyData } from '../types';
+import { useThemeStore } from '@/shared/store/themeStore';
 
 interface HourlyChartProps {
   activities: Activity[];
@@ -34,6 +35,8 @@ function aggregateByHour(activities: Activity[]): HourlyData[] {
 }
 
 export function HourlyChart({ activities, isLoading }: HourlyChartProps) {
+  const isDark = useThemeStore((s) => s.theme === 'dark');
+
   if (isLoading) {
     return (
       <div className="glass-card p-6">
@@ -60,33 +63,35 @@ export function HourlyChart({ activities, isLoading }: HourlyChartProps) {
           <BarChart data={data} barCategoryGap="20%">
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#E8DDD0"
+              stroke={isDark ? '#2F3331' : '#E8DDD0'}
               vertical={false}
             />
             <XAxis
               dataKey="hour"
-              tick={{ fontSize: 11, fill: '#7D807E' }}
-              axisLine={{ stroke: '#E8DDD0' }}
+              tick={{ fontSize: 11, fill: isDark ? '#9EADA7' : '#7D807E' }}
+              axisLine={{ stroke: isDark ? '#2F3331' : '#E8DDD0' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: '#7D807E' }}
+              tick={{ fontSize: 11, fill: isDark ? '#9EADA7' : '#7D807E' }}
               axisLine={false}
               tickLine={false}
               unit=" min"
             />
             <Tooltip
               contentStyle={{
-                background: '#FEFCF9',
-                border: '1px solid #E8DDD0',
+                background: isDark ? '#1C1E1D' : '#FEFCF9',
+                border: isDark ? '1px solid #2F3331' : '1px solid #E8DDD0',
                 borderRadius: '8px',
                 fontSize: '13px',
               }}
+              itemStyle={{ color: isDark ? '#E2E8E5' : '#2C302E' }}
+              labelStyle={{ color: isDark ? '#9EADA7' : '#7D807E' }}
               formatter={((value: number) => [`${value} minutes`, 'Active Duration']) as never}
             />
             <Bar
               dataKey="minutes"
-              fill="#D37B5D"
+              fill={isDark ? '#E88358' : '#D37B5D'}
               radius={[4, 4, 0, 0]}
               maxBarSize={28}
             />
