@@ -8,7 +8,23 @@ import {
 } from '@nestjs/common';
 import { AppException } from '../exceptions/app.exception.js';
 import { ApiResponse } from '../response/api-response.js';
-import { ErrorCode } from '../exceptions/error-codes.js';
+
+function statusToCode(status: number): string {
+  switch (status) {
+    case HttpStatus.UNAUTHORIZED:
+      return 'unauthorized';
+    case HttpStatus.FORBIDDEN:
+      return 'forbidden';
+    case HttpStatus.NOT_FOUND:
+      return 'not_found';
+    case HttpStatus.CONFLICT:
+      return 'conflict';
+    case HttpStatus.BAD_REQUEST:
+      return 'bad_request';
+    default:
+      return 'internal_error';
+  }
+}
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -18,17 +34,16 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
     const request = ctx.getRequest();
-    const correlationId = request['correlationId'];
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'An unexpected server error occurred';
-    let errorCode: ErrorCode | string = ErrorCode.INTERNAL_SERVER_ERROR;
-    let details: any = null;
+    let code: string | undefined = 'internal_error';
+    let details: unknown = null;
 
     if (exception instanceof AppException) {
       statusCode = exception.getStatus();
       message = exception.message;
-      errorCode = exception.errorCode;
+      code = exception.code ?? statusToCode(statusCode);
       details = exception.details;
     } else if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
@@ -46,38 +61,24 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         typeof res === 'object' &&
         Array.isArray((res as any).message)
       ) {
-        errorCode = ErrorCode.VAL_INVALID_INPUT;
+        code = 'validation_error';
         details = (res as any).message;
-        message = 'Input data validation failed';
+        message = 'Input validation failed';
       } else {
-        switch (statusCode) {
-          case HttpStatus.UNAUTHORIZED:
-            errorCode = ErrorCode.AUTH_UNAUTHORIZED;
-            break;
-          case HttpStatus.FORBIDDEN:
-            errorCode = ErrorCode.AUTH_FORBIDDEN;
-            break;
-          case HttpStatus.NOT_FOUND:
-            errorCode = ErrorCode.DB_RECORD_NOT_FOUND;
-            break;
-          default:
-            errorCode = 'HTTP_ERROR';
-        }
+        code = statusToCode(statusCode);
       }
     } else {
       const error = exception as Error;
       message = error.message || message;
       this.logger.error(
-        `[${correlationId}] Unexpected Error: ${message}`,
+        `Unexpected error on ${request.method} ${request.url}: ${message}`,
         error.stack,
-        `Path: ${request.url}`,
       );
     }
 
     const apiResponse = ApiResponse.error(message)
       .statusCode(statusCode)
-      .error(errorCode, details)
-      .correlationId(correlationId)
+      .error(code, details)
       .build();
 
     response.status(statusCode).json(apiResponse);

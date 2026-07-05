@@ -1,8 +1,6 @@
-import { ErrorCode } from '../exceptions/error-codes.js';
-
 export interface ApiErrorResponse {
-  code: ErrorCode | string;
-  details?: any;
+  code?: string;
+  details?: unknown;
 }
 
 export class ApiResponse<T> {
@@ -12,7 +10,6 @@ export class ApiResponse<T> {
   data?: T;
   error?: ApiErrorResponse;
   timestamp: string;
-  correlationId?: string;
 
   constructor(builder: ApiResponseBuilder<T>) {
     this.success = builder.successValue;
@@ -20,7 +17,6 @@ export class ApiResponse<T> {
     this.message = builder.messageValue;
     this.data = builder.dataValue;
     this.error = builder.errorValue;
-    this.correlationId = builder.correlationIdValue;
     this.timestamp = new Date().toISOString();
   }
 
@@ -39,7 +35,6 @@ export class ApiResponseBuilder<T> {
   messageValue: string = '';
   dataValue?: T;
   errorValue?: ApiErrorResponse;
-  correlationIdValue?: string;
 
   constructor(success: boolean) {
     this.successValue = success;
@@ -63,13 +58,8 @@ export class ApiResponseBuilder<T> {
     return this;
   }
 
-  error(code: ErrorCode | string, details?: any): this {
+  error(code?: string, details?: unknown): this {
     this.errorValue = { code, details };
-    return this;
-  }
-
-  correlationId(id?: string): this {
-    this.correlationIdValue = id;
     return this;
   }
 

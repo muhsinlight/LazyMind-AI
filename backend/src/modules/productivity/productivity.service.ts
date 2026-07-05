@@ -1,10 +1,11 @@
 import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
 import { eq, and, gte, lte, desc, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ScoreResponseDto } from './dto/index.js';
-import { AppException, ErrorCode, Mapper } from '../../common/index.js';
+import { AppException } from '../../common/index.js';
 
 @Injectable()
 export class ProductivityService {
@@ -12,7 +13,7 @@ export class ProductivityService {
 
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
-  ) {}
+  ) { }
 
   async calculateScore(userId: string, dateStr?: string) {
     const targetDate = dateStr ? new Date(dateStr) : new Date();
@@ -36,9 +37,9 @@ export class ProductivityService {
 
     if (activities.length === 0) {
       throw new AppException(
-        ErrorCode.PRD_NOT_FOUND,
         'No activity data found for this date',
         HttpStatus.NOT_FOUND,
+        'score_not_found',
       );
     }
 
@@ -120,7 +121,9 @@ export class ProductivityService {
         .returning();
     }
 
-    return Mapper.toDto(ScoreResponseDto, result);
+    return plainToInstance(ScoreResponseDto, result, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async getHistory(userId: string, startDate: string, endDate: string) {
@@ -136,7 +139,9 @@ export class ProductivityService {
       )
       .orderBy(desc(schema.productivityScores.date));
 
-    return Mapper.toDtoList(ScoreResponseDto, scores);
+    return plainToInstance(ScoreResponseDto, scores, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async getToday(userId: string) {
@@ -160,7 +165,9 @@ export class ProductivityService {
       }
     }
 
-    return Mapper.toDto(ScoreResponseDto, score);
+    return plainToInstance(ScoreResponseDto, score, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async getWeights(userId: string) {

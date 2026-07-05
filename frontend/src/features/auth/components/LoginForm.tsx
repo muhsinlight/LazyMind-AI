@@ -57,7 +57,7 @@ export function LoginForm({ onForgotPassword }: LoginFormProps) {
               <input
                 id="login-email"
                 type="email"
-                placeholder="ornek@email.com"
+                placeholder="user@example.com"
                 className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                 {...register('email')}
               />

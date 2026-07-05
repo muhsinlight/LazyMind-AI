@@ -17,10 +17,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
     context: ExecutionContext,
     next: CallHandler,
   ): Observable<ApiResponse<T>> {
-    const httpContext = context.switchToHttp();
-    const request = httpContext.getRequest();
-    const response = httpContext.getResponse();
-    const correlationId = request['correlationId'];
+    const response = context.switchToHttp().getResponse();
 
     return next.handle().pipe(
       map((data) => {
@@ -30,9 +27,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<
           'success' in data &&
           'statusCode' in data
         ) {
-          if (!data.correlationId && correlationId) {
-            data.correlationId = correlationId;
-          }
           return data;
         }
 
@@ -40,7 +34,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<
         return ApiResponse.success(data)
           .statusCode(statusCode)
           .message('Operation successful')
-          .correlationId(correlationId)
           .build();
       }),
     );

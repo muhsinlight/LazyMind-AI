@@ -30,6 +30,7 @@ export interface Goal {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  progress?: number;
 }
 
 export interface Report {

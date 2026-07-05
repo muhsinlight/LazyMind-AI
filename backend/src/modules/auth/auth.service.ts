@@ -1,25 +1,21 @@
 import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
 import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { RegisterDto, LoginDto } from './dto/auth.dto.js';
 import { UserDto } from './dto/user.dto.js';
-import {
-  HashHelper,
-  TokenHelper,
-  AuthException,
-  ErrorCode,
-  EventService,
-  Mapper,
-} from '../../common/index.js';
+import { HashHelper, TokenHelper, AppException } from '../../common/index.js';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private resetCodes = new Map<string, { code: string; expiresAt: Date }>();
+
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
     private readonly tokenHelper: TokenHelper,
-    private readonly eventService: EventService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -28,10 +24,10 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new AuthException(
-        ErrorCode.AUTH_EMAIL_EXISTS,
+      throw new AppException(
         'This email address is already registered',
         HttpStatus.CONFLICT,
+        'email_exists',
       );
     }
 
@@ -48,13 +44,9 @@ export class AuthService {
 
     const tokens = await this.tokenHelper.generateTokens(user.id, user.email);
 
-    this.eventService.emit('user.registered', {
-      id: user.id,
-      email: user.email,
-      name: user.name,
+    const mappedUser = plainToInstance(UserDto, user, {
+      excludeExtraneousValues: true,
     });
-
-    const mappedUser = Mapper.toDto(UserDto, user);
 
     return {
       user: mappedUser,
@@ -68,10 +60,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new AuthException(
-        ErrorCode.AUTH_INVALID_CREDENTIALS,
+      throw new AppException(
         'Invalid email or password',
         HttpStatus.UNAUTHORIZED,
+        'invalid_credentials',
       );
     }
 
@@ -81,16 +73,18 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new AuthException(
-        ErrorCode.AUTH_INVALID_CREDENTIALS,
+      throw new AppException(
         'Invalid email or password',
         HttpStatus.UNAUTHORIZED,
+        'invalid_credentials',
       );
     }
 
     const tokens = await this.tokenHelper.generateTokens(user.id, user.email);
 
-    const mappedUser = Mapper.toDto(UserDto, user);
+    const mappedUser = plainToInstance(UserDto, user, {
+      excludeExtraneousValues: true,
+    });
 
     return {
       user: mappedUser,
@@ -112,25 +106,25 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new AuthException(
-          ErrorCode.AUTH_TOKEN_INVALID,
+        throw new AppException(
           'Invalid token',
           HttpStatus.UNAUTHORIZED,
+          'token_invalid',
         );
       }
 
       return this.tokenHelper.generateTokens(user.id, user.email);
-    } catch {
-      throw new AuthException(
-        ErrorCode.AUTH_TOKEN_EXPIRED,
+    } catch (error) {
+      if (error instanceof AppException) {
+        throw error;
+      }
+      throw new AppException(
         'Invalid or expired refresh token',
         HttpStatus.UNAUTHORIZED,
+        'token_expired',
       );
     }
   }
-
-  private readonly logger = new Logger(AuthService.name);
-  private resetCodes = new Map<string, { code: string; expiresAt: Date }>();
 
   async forgotPassword(email: string) {
     const user = await this.db.query.users.findFirst({
@@ -138,10 +132,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new AuthException(
-        ErrorCode.DB_RECORD_NOT_FOUND,
+      throw new AppException(
         'No user found with this email address',
         HttpStatus.NOT_FOUND,
+        'not_found',
       );
     }
 
@@ -151,14 +145,11 @@ export class AuthService {
       expiresAt: new Date(Date.now() + 15 * 60 * 1000),
     });
 
-    this.logger.warn(`==================================================`);
-    this.logger.warn(`[PASSWORD RESET CODE] for ${email}: ${code}`);
-    this.logger.warn(`==================================================`);
+    this.logger.warn(`Password reset code for ${email}: ${code}`);
 
     return {
       success: true,
-      message: 'Password reset code generated (check the console).',
-      code: code,
+      message: 'Password reset code generated. Check the server console (dev only).',
     };
   }
 
@@ -166,10 +157,10 @@ export class AuthService {
     const record = this.resetCodes.get(email.toLowerCase());
 
     if (!record || record.code !== code || record.expiresAt < new Date()) {
-      throw new AuthException(
-        ErrorCode.AUTH_TOKEN_INVALID,
+      throw new AppException(
         'Invalid or expired reset code',
         HttpStatus.BAD_REQUEST,
+        'invalid_reset_code',
       );
     }
 
@@ -178,10 +169,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new AuthException(
-        ErrorCode.DB_RECORD_NOT_FOUND,
+      throw new AppException(
         'User not found',
         HttpStatus.NOT_FOUND,
+        'not_found',
       );
     }
 
@@ -196,7 +187,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Your password has been successfully reset. You can now log in with your new password.',
+      message: 'Password reset successfully. You can log in with your new password.',
     };
   }
 
@@ -210,10 +201,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new AuthException(
-        ErrorCode.DB_RECORD_NOT_FOUND,
+      throw new AppException(
         'User not found',
         HttpStatus.NOT_FOUND,
+        'not_found',
       );
     }
 
@@ -223,10 +214,10 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new AuthException(
-        ErrorCode.AUTH_INVALID_CREDENTIALS,
+      throw new AppException(
         'Your current password is incorrect',
         HttpStatus.BAD_REQUEST,
+        'invalid_credentials',
       );
     }
 
@@ -239,7 +230,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Your password has been successfully changed.',
+      message: 'Password changed successfully.',
     };
   }
 }

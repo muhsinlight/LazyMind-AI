@@ -1,16 +1,66 @@
 import { Injectable, HttpStatus, Inject } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, gte, lte } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { CreateGoalDto, UpdateGoalDto, GoalResponseDto } from './dto/index.js';
-import { AppException, ErrorCode, Mapper } from '../../common/index.js';
+import { AppException } from '../../common/index.js';
 
 @Injectable()
 export class GoalsService {
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
   ) {}
+
+  private async calculateGoalProgress(userId: string, goalsList: any[]) {
+    if (goalsList.length === 0) return [];
+
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    const todayActivities = await this.db
+      .select({
+        appName: schema.activities.appName,
+        category: schema.activities.category,
+        duration: schema.activities.duration,
+      })
+      .from(schema.activities)
+      .where(
+        and(
+          eq(schema.activities.userId, userId),
+          gte(schema.activities.startTime, dayStart),
+          lte(schema.activities.startTime, dayEnd),
+        ),
+      );
+
+    return goalsList.map((goal) => {
+      let matchingDurationSeconds = 0;
+
+      for (const act of todayActivities) {
+        let matchesApp = true;
+        let matchesCat = true;
+
+        if (goal.targetApp) {
+          matchesApp = act.appName.toLowerCase() === goal.targetApp.toLowerCase();
+        }
+        if (goal.category) {
+          matchesCat = !!act.category && act.category.toLowerCase() === goal.category.toLowerCase();
+        }
+
+        if (matchesApp && matchesCat) {
+          matchingDurationSeconds += act.duration;
+        }
+      }
+
+      const progress = Math.round(matchingDurationSeconds / 60);
+      return {
+        ...goal,
+        progress,
+      };
+    });
+  }
 
   async create(userId: string, dto: CreateGoalDto) {
     const [goal] = await this.db
@@ -24,7 +74,10 @@ export class GoalsService {
       })
       .returning();
 
-    return Mapper.toDto(GoalResponseDto, goal);
+    const [withProgress] = await this.calculateGoalProgress(userId, [goal]);
+    return plainToInstance(GoalResponseDto, withProgress, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async findAll(userId: string, isActive?: boolean) {
@@ -40,7 +93,10 @@ export class GoalsService {
       .where(and(...conditions))
       .orderBy(schema.goals.createdAt);
 
-    return Mapper.toDtoList(GoalResponseDto, goals);
+    const withProgress = await this.calculateGoalProgress(userId, goals);
+    return plainToInstance(GoalResponseDto, withProgress, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async findOne(userId: string, id: string) {
@@ -50,13 +106,16 @@ export class GoalsService {
 
     if (!goal) {
       throw new AppException(
-        ErrorCode.GOAL_NOT_FOUND,
         'Goal not found',
         HttpStatus.NOT_FOUND,
+        'goal_not_found',
       );
     }
 
-    return Mapper.toDto(GoalResponseDto, goal);
+    const [withProgress] = await this.calculateGoalProgress(userId, [goal]);
+    return plainToInstance(GoalResponseDto, withProgress, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async update(userId: string, id: string, dto: UpdateGoalDto) {
@@ -66,9 +125,9 @@ export class GoalsService {
 
     if (!existing) {
       throw new AppException(
-        ErrorCode.GOAL_NOT_FOUND,
         'Goal not found',
         HttpStatus.NOT_FOUND,
+        'goal_not_found',
       );
     }
 
@@ -85,7 +144,10 @@ export class GoalsService {
       .where(eq(schema.goals.id, id))
       .returning();
 
-    return Mapper.toDto(GoalResponseDto, updated);
+    const [withProgress] = await this.calculateGoalProgress(userId, [updated]);
+    return plainToInstance(GoalResponseDto, withProgress, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async remove(userId: string, id: string) {
@@ -95,9 +157,9 @@ export class GoalsService {
 
     if (!goal) {
       throw new AppException(
-        ErrorCode.GOAL_NOT_FOUND,
         'Goal not found',
         HttpStatus.NOT_FOUND,
+        'goal_not_found',
       );
     }
 

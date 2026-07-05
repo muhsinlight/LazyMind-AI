@@ -24,4 +24,7 @@ export class GoalResponseDto {
 
   @Expose()
   updatedAt: Date;
+
+  @Expose()
+  progress?: number;
 }

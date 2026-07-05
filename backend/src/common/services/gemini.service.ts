@@ -1,7 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
-import { ApiException, ErrorCode } from '../index.js';
+import { AppException } from '../exceptions/app.exception.js';
 
 export interface ActivityData {
   appName: string;
@@ -138,9 +138,10 @@ Please fill in the data according to the specified JSON schema.`;
       }
     } catch (error) {
       this.logger.error('Gemini API error:', error);
-      throw new ApiException(
-        ErrorCode.RPT_GENERATION_FAILED,
+      throw new AppException(
         'An error occurred while generating the report',
+        HttpStatus.BAD_GATEWAY,
+        'report_generation_failed',
       );
     }
   }
@@ -173,7 +174,7 @@ Return only the category name in your response, do not add any other explanation
   private buildCategorySummary(activities: ActivityData[]): string {
     const categories = new Map<string, number>();
     for (const a of activities) {
-      const cat = a.category || 'Kategorisiz';
+      const cat = a.category || 'Uncategorized';
       categories.set(cat, (categories.get(cat) || 0) + a.duration);
     }
 

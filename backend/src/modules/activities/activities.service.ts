@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus, Inject } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
 import { eq, and, gte, lte, sql, desc, sum, count } from 'drizzle-orm';
@@ -9,7 +10,7 @@ import {
   QueryActivityDto,
   ActivityResponseDto,
 } from './dto/index.js';
-import { AppException, ErrorCode, Mapper } from '../../common/index.js';
+import { AppException } from '../../common/index.js';
 import { CategoriesService } from '../categories/categories.service.js';
 
 @Injectable()
@@ -38,7 +39,9 @@ export class ActivitiesService {
       })
       .returning();
 
-    return Mapper.toDto(ActivityResponseDto, activity);
+    return plainToInstance(ActivityResponseDto, activity, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async createBatch(userId: string, dto: BatchCreateActivityDto) {
@@ -67,7 +70,9 @@ export class ActivitiesService {
 
     return {
       count: inserted.length,
-      activities: Mapper.toDtoList(ActivityResponseDto, inserted),
+      activities: plainToInstance(ActivityResponseDto, inserted, {
+        excludeExtraneousValues: true,
+      }),
     };
   }
 
@@ -113,7 +118,9 @@ export class ActivitiesService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      items: Mapper.toDtoList(ActivityResponseDto, items),
+      items: plainToInstance(ActivityResponseDto, items, {
+        excludeExtraneousValues: true,
+      }),
       meta: {
         totalItems: total,
         itemCount: items.length,
@@ -180,13 +187,15 @@ export class ActivitiesService {
 
     if (!activity) {
       throw new AppException(
-        ErrorCode.ACT_NOT_FOUND,
         'Activity not found',
         HttpStatus.NOT_FOUND,
+        'activity_not_found',
       );
     }
 
-    return Mapper.toDto(ActivityResponseDto, activity);
+    return plainToInstance(ActivityResponseDto, activity, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async remove(userId: string, id: string) {
@@ -199,9 +208,9 @@ export class ActivitiesService {
 
     if (!activity) {
       throw new AppException(
-        ErrorCode.ACT_NOT_FOUND,
         'Activity not found',
         HttpStatus.NOT_FOUND,
+        'activity_not_found',
       );
     }
 

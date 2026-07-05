@@ -17,11 +17,9 @@ export default function LoginPage() {
       {mode === 'forgot' && (
         <ForgotPasswordForm
           onBackToLogin={() => setMode('login')}
-          onCodeSent={(email, code) => {
+          onCodeSent={(email) => {
             setResetEmail(email);
-            if (code) {
-              setResetCode(code);
-            }
+            setResetCode('');
             setMode('reset');
           }}
         />

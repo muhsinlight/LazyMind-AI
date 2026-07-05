@@ -21,7 +21,7 @@ export class DataRollupService {
 
   @Cron(CronExpression.EVERY_DAY_AT_2AM)
   async runDailyRollup() {
-    this.logger.log('🔄 Starting daily activity rollup...');
+    this.logger.log('Starting daily activity rollup...');
 
     try {
       const now = new Date();
@@ -35,17 +35,17 @@ export class DataRollupService {
       const rolledUpCount = await this.rollupDateRange(lookbackStart, todayStart);
 
       this.logger.log(
-        `✅ Daily rollup complete. ${rolledUpCount} summary rows upserted.`,
+        `Daily rollup complete. ${rolledUpCount} summary rows upserted.`,
       );
     } catch (err) {
-      this.logger.error('❌ Daily rollup failed:', err);
+      this.logger.error('Daily rollup failed:', err);
     }
   }
 
 
   @Cron(CronExpression.EVERY_DAY_AT_3AM)
   async runDataPruning() {
-    this.logger.log('🗑️ Starting data pruning...');
+    this.logger.log('Starting data pruning...');
 
     try {
       const cutoffDate = new Date();
@@ -59,7 +59,7 @@ export class DataRollupService {
 
       if (rollupCheck.total === 0) {
         this.logger.warn(
-          '⚠️ No rollup summaries found before cutoff date. Skipping pruning to prevent data loss.',
+          'No rollup summaries found before cutoff date. Skipping pruning to prevent data loss.',
         );
         return;
       }
@@ -70,10 +70,10 @@ export class DataRollupService {
         .returning({ id: schema.activities.id });
 
       this.logger.log(
-        `✅ Data pruning complete. ${result.length} raw activity rows deleted (older than ${this.RAW_RETENTION_DAYS} days).`,
+        `Data pruning complete. ${result.length} raw activity rows deleted (older than ${this.RAW_RETENTION_DAYS} days).`,
       );
     } catch (err) {
-      this.logger.error('❌ Data pruning failed:', err);
+      this.logger.error('Data pruning failed:', err);
     }
   }
 
@@ -114,7 +114,7 @@ export class DataRollupService {
       );
 
     if (aggregated.length === 0) {
-      this.logger.log('ℹ️ No raw activities found in date range for rollup.');
+      this.logger.log('No raw activities found in date range for rollup.');
       return 0;
     }
 

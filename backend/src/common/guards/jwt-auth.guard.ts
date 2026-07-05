@@ -1,10 +1,9 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import { ExecutionContext, HttpStatus, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
-import { AuthException } from '../exceptions/app.exception.js';
-import { ErrorCode } from '../exceptions/error-codes.js';
+import { AppException } from '../exceptions/app.exception.js';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -25,13 +24,14 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
-  handleRequest(err: any, user: any, info: any) {
+  handleRequest<TUser = any>(err: any, user: any): TUser {
     if (err || !user) {
-      throw new AuthException(
-        ErrorCode.AUTH_UNAUTHORIZED,
+      throw new AppException(
         'You must be logged in to perform this action',
+        HttpStatus.UNAUTHORIZED,
+        'unauthorized',
       );
     }
-    return user;
+    return user as TUser;
   }
 }

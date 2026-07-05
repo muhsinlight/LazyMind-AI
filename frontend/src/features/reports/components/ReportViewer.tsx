@@ -70,7 +70,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
             }`}
           >
             <Brain className="w-3.5 h-3.5" />
-            AI Review
+            Summary
           </button>
           <button
             onClick={() => setActiveTab('stats')}
@@ -81,7 +81,7 @@ export function ReportViewer({ report }: ReportViewerProps) {
             }`}
           >
             <BarChart2 className="w-3.5 h-3.5" />
-            Quantitative Analysis
+            Statistics
           </button>
         </div>
       </div>

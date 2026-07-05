@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { DrizzleModule } from './drizzle/drizzle.module.js';
@@ -8,8 +8,9 @@ import { GoalsModule } from './modules/goals/goals.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ProductivityModule } from './modules/productivity/productivity.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
+import { HealthModule } from './modules/health/health.module.js';
 import { DataRollupModule } from './modules/data-rollup/data-rollup.module.js';
-import { CommonModule, CorrelationIdMiddleware } from './common/index.js';
+import { CommonModule } from './common/index.js';
 import { validateEnv } from './common/config/env.validation.js';
 import { JwtAuthGuard } from './common/guards/index.js';
 
@@ -31,6 +32,7 @@ import { JwtAuthGuard } from './common/guards/index.js';
     ReportsModule,
     ProductivityModule,
     CategoriesModule,
+    HealthModule,
     DataRollupModule,
   ],
   providers: [
@@ -40,8 +42,4 @@ import { JwtAuthGuard } from './common/guards/index.js';
     },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(CorrelationIdMiddleware).forRoutes('*splat');
-  }
-}
+export class AppModule {}

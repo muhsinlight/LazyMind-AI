@@ -19,9 +19,9 @@ export function ScoreGauge({ score, isLoading }: ScoreGaugeProps) {
     circumference - (displayScore / 100) * circumference;
 
   const getScoreColor = (s: number) => {
-    if (s >= 70) return { stroke: '#6E8E65', text: 'text-sage-600', label: 'You are doing great! 🌿' };
-    if (s >= 40) return { stroke: '#D37B5D', text: 'text-terra-500', label: 'Not bad, keep going! ☀️' };
-    return { stroke: '#708A9C', text: 'text-mblue-500', label: 'You could focus a bit more 💭' };
+    if (s >= 70) return { stroke: '#6E8E65', text: 'text-sage-600', label: 'Solid day' };
+    if (s >= 40) return { stroke: '#D37B5D', text: 'text-terra-500', label: 'Room to improve' };
+    return { stroke: '#708A9C', text: 'text-mblue-500', label: 'Low focus today' };
   };
 
   const { stroke, text, label } = getScoreColor(displayScore);

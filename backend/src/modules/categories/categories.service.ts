@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
 import { eq } from 'drizzle-orm';
@@ -8,12 +9,12 @@ import {
   UpdateCategoryRuleDto,
   CategoryRuleResponseDto,
 } from './dto/index.js';
-import { AppException, ErrorCode, Mapper, GeminiService } from '../../common/index.js';
+import { AppException, GeminiService } from '../../common/index.js';
 
 @Injectable()
 export class CategoriesService {
   private readonly logger = new Logger(CategoriesService.name);
-  private rulesCache: any[] | null = null;
+  private rulesCache: (typeof schema.categoryRules.$inferSelect)[] | null = null;
   private pendingCategorizations = new Map<string, Promise<string | null>>();
 
   constructor(
@@ -28,9 +29,9 @@ export class CategoriesService {
 
     if (existing) {
       throw new AppException(
-        ErrorCode.CAT_DUPLICATE_PATTERN,
         'This pattern is already defined',
         HttpStatus.CONFLICT,
+        'duplicate_pattern',
       );
     }
 
@@ -44,7 +45,9 @@ export class CategoriesService {
       .returning();
 
     this.rulesCache = null;
-    return Mapper.toDto(CategoryRuleResponseDto, rule);
+    return plainToInstance(CategoryRuleResponseDto, rule, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async findAll() {
@@ -53,7 +56,9 @@ export class CategoriesService {
       .from(schema.categoryRules)
       .orderBy(schema.categoryRules.category);
 
-    return Mapper.toDtoList(CategoryRuleResponseDto, rules);
+    return plainToInstance(CategoryRuleResponseDto, rules, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async update(id: string, dto: UpdateCategoryRuleDto) {
@@ -63,9 +68,9 @@ export class CategoriesService {
 
     if (!existing) {
       throw new AppException(
-        ErrorCode.CAT_NOT_FOUND,
         'Category rule not found',
         HttpStatus.NOT_FOUND,
+        'category_not_found',
       );
     }
     if (dto.pattern && dto.pattern !== existing.pattern) {
@@ -74,9 +79,9 @@ export class CategoriesService {
       });
       if (duplicate) {
         throw new AppException(
-          ErrorCode.CAT_DUPLICATE_PATTERN,
           'This pattern is already defined',
           HttpStatus.CONFLICT,
+          'duplicate_pattern',
         );
       }
     }
@@ -92,7 +97,9 @@ export class CategoriesService {
       .returning();
 
     this.rulesCache = null;
-    return Mapper.toDto(CategoryRuleResponseDto, updated);
+    return plainToInstance(CategoryRuleResponseDto, updated, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async remove(id: string) {
@@ -102,9 +109,9 @@ export class CategoriesService {
 
     if (!existing) {
       throw new AppException(
-        ErrorCode.CAT_NOT_FOUND,
         'Category rule not found',
         HttpStatus.NOT_FOUND,
+        'category_not_found',
       );
     }
 
@@ -114,6 +121,95 @@ export class CategoriesService {
 
     this.rulesCache = null;
     return { deleted: true };
+  }
+
+  private getLocalFallbackCategory(appName: string, windowTitle: string): string {
+    const name = appName.toLowerCase();
+    const title = windowTitle.toLowerCase();
+
+    if (
+      name.includes('code') ||
+      name.includes('vscode') ||
+      name.includes('studio') ||
+      name.includes('idea') ||
+      name.includes('eclipse') ||
+      name.includes('terminal') ||
+      name.includes('cmd') ||
+      name.includes('powershell') ||
+      name.includes('github') ||
+      name.includes('git')
+    ) {
+      return 'Development';
+    }
+
+    if (
+      name.includes('chrome') ||
+      name.includes('firefox') ||
+      name.includes('edge') ||
+      name.includes('opera') ||
+      name.includes('safari') ||
+      name.includes('browser')
+    ) {
+      return 'Browser';
+    }
+
+    if (
+      name.includes('slack') ||
+      name.includes('discord') ||
+      name.includes('teams') ||
+      name.includes('zoom') ||
+      name.includes('whatsapp') ||
+      name.includes('telegram') ||
+      name.includes('skype') ||
+      name.includes('mail') ||
+      name.includes('outlook')
+    ) {
+      return 'Communication';
+    }
+
+    if (
+      name.includes('spotify') ||
+      name.includes('netflix') ||
+      name.includes('youtube') ||
+      name.includes('music') ||
+      name.includes('vlc') ||
+      name.includes('player')
+    ) {
+      return 'Entertainment';
+    }
+
+    if (
+      name.includes('twitter') ||
+      name.includes('facebook') ||
+      name.includes('instagram') ||
+      name.includes('reddit') ||
+      name.includes('linkedin')
+    ) {
+      return 'Social Media';
+    }
+
+    if (
+      name.includes('steam') ||
+      name.includes('game') ||
+      name.includes('retroarch') ||
+      name.includes('epicgames')
+    ) {
+      return 'Gaming';
+    }
+
+    if (
+      name.includes('excel') ||
+      name.includes('word') ||
+      name.includes('powerpoint') ||
+      name.includes('notion') ||
+      name.includes('obsidian') ||
+      name.includes('document') ||
+      name.includes('pdf')
+    ) {
+      return 'Productivity';
+    }
+
+    return 'Uncategorized';
   }
 
   async categorize(appName: string, windowTitle = ''): Promise<string | null> {
@@ -134,50 +230,26 @@ export class CategoriesService {
       }
     }
 
-    // Check if categorization for this app is already in-flight to prevent race conditions & duplicate API calls
-    if (this.pendingCategorizations.has(name)) {
-      this.logger.log(`Categorization for "${appName}" is already in-flight. Reusing pending request...`);
-      return this.pendingCategorizations.get(name)!;
-    }
-
-    // Create a new in-flight categorization promise
-    const categorizationPromise = (async () => {
-      try {
-        this.logger.log(`No rule found for "${appName}". Querying Gemini for auto-categorization...`);
-        const category = await this.geminiService.categorizeApp(appName, windowTitle);
-        if (category) {
-          try {
-            await this.create({
-              pattern: appName,
-              category: category,
-              source: 'ai',
-            });
-          } catch (createErr: any) {
-            const isDuplicate =
-              createErr?.errorCode === ErrorCode.CAT_DUPLICATE_PATTERN ||
-              createErr?.message?.includes('duplicate') ||
-              createErr?.code === '23505';
-
-            if (isDuplicate) {
-              this.logger.warn(`Duplicate rule insertion ignored for "${appName}"`);
-            } else {
-              throw createErr;
-            }
-          }
-          return category;
-        }
-      } catch (error) {
-        this.logger.error(`Failed to auto-categorize "${appName}" with Gemini:`, error);
-      }
-      return null;
-    })();
-
-    this.pendingCategorizations.set(name, categorizationPromise);
+    const category = this.getLocalFallbackCategory(appName, windowTitle);
 
     try {
-      return await categorizationPromise;
-    } finally {
-      this.pendingCategorizations.delete(name);
+      this.logger.log(`No rule found for "${appName}". Auto-assigning local fallback category "${category}"...`);
+      await this.create({
+        pattern: appName,
+        category: category,
+        source: 'system_fallback',
+      });
+    } catch (createErr: any) {
+      const isDuplicate =
+        createErr?.code === 'duplicate_pattern' ||
+        createErr?.message?.includes('duplicate') ||
+        createErr?.code === '23505';
+
+      if (!isDuplicate) {
+        this.logger.error(`Failed to save fallback category for "${appName}":`, createErr);
+      }
     }
+
+    return category;
   }
 }

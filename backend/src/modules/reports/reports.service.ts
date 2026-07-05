@@ -1,15 +1,11 @@
 import { Injectable, HttpStatus, Inject } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, and, gte, lte, desc, count } from 'drizzle-orm';
+import { eq, and, gte, lte, desc, count, lt } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { GenerateReportDto, ReportResponseDto } from './dto/index.js';
-import {
-  AppException,
-  ErrorCode,
-  Mapper,
-  GeminiService,
-} from '../../common/index.js';
+import { AppException, GeminiService } from '../../common/index.js';
 
 @Injectable()
 export class ReportsService {
@@ -43,39 +39,79 @@ export class ReportsService {
           break;
       }
     }
-    const activities = await this.db
+
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const combined: {
+      appName: string;
+      windowTitle: string;
+      category: string | null;
+      duration: number;
+      startTime: Date;
+    }[] = [];
+
+    if (startDate < todayStart) {
+      const summaries = await this.db
+        .select()
+        .from(schema.dailyActivitySummaries)
+        .where(
+          and(
+            eq(schema.dailyActivitySummaries.userId, userId),
+            gte(schema.dailyActivitySummaries.date, startDate),
+            lt(schema.dailyActivitySummaries.date, todayStart),
+          ),
+        );
+
+      combined.push(
+        ...summaries.map((s) => ({
+          appName: s.appName,
+          windowTitle: '',
+          category: s.category,
+          duration: s.totalDuration,
+          startTime: s.date,
+        })),
+      );
+    }
+
+    const rawStart = startDate >= todayStart ? startDate : todayStart;
+    const rawActivities = await this.db
       .select()
       .from(schema.activities)
       .where(
         and(
           eq(schema.activities.userId, userId),
-          gte(schema.activities.startTime, startDate),
+          gte(schema.activities.startTime, rawStart),
           lte(schema.activities.startTime, endDate),
         ),
       );
 
-    if (activities.length === 0) {
-      throw new AppException(
-        ErrorCode.RPT_NO_DATA,
-        'No activity data found for this period. Report cannot be generated.',
-        HttpStatus.NOT_FOUND,
-      );
-    }
-    const aiResult = await this.geminiService.generateReport(
-      activities.map((a) => ({
+    combined.push(
+      ...rawActivities.map((a) => ({
         appName: a.appName,
         windowTitle: a.windowTitle,
         category: a.category,
         duration: a.duration,
         startTime: a.startTime,
       })),
+    );
+
+    if (combined.length === 0) {
+      throw new AppException(
+        'No activity data found for this period. Report cannot be generated.',
+        HttpStatus.NOT_FOUND,
+        'report_no_data',
+      );
+    }
+
+    const aiResult = await this.geminiService.generateReport(
+      combined,
       dto.reportType,
       userName,
     );
 
-    const categoryBreakdown = this.aggregateCategoryBreakdown(activities);
-    const trendData = this.aggregateTrendData(activities, dto.reportType);
-    const appBreakdown = this.aggregateAppBreakdown(activities);
+    const categoryBreakdown = this.aggregateCategoryBreakdown(combined);
+    const trendData = this.aggregateTrendData(combined, dto.reportType);
+    const appBreakdown = this.aggregateAppBreakdown(combined);
 
     const mergedReportData = {
       ...(aiResult.reportData || {}),
@@ -94,7 +130,9 @@ export class ReportsService {
       })
       .returning();
 
-    return Mapper.toDto(ReportResponseDto, report);
+    return plainToInstance(ReportResponseDto, report, {
+      excludeExtraneousValues: true,
+    });
   }
 
   private aggregateCategoryBreakdown(activities: any[]) {
@@ -152,7 +190,7 @@ export class ReportsService {
       );
 
       for (const a of sorted) {
-        const dateStr = new Date(a.startTime).toLocaleDateString('tr-TR', {
+        const dateStr = new Date(a.startTime).toLocaleDateString('en-US', {
           day: 'numeric',
           month: 'short',
         });
@@ -192,7 +230,9 @@ export class ReportsService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      items: Mapper.toDtoList(ReportResponseDto, items),
+      items: plainToInstance(ReportResponseDto, items, {
+        excludeExtraneousValues: true,
+      }),
       meta: {
         totalItems: total,
         itemCount: items.length,
@@ -210,12 +250,14 @@ export class ReportsService {
 
     if (!report) {
       throw new AppException(
-        ErrorCode.RPT_NOT_FOUND,
         'Report not found',
         HttpStatus.NOT_FOUND,
+        'report_not_found',
       );
     }
 
-    return Mapper.toDto(ReportResponseDto, report);
+    return plainToInstance(ReportResponseDto, report, {
+      excludeExtraneousValues: true,
+    });
   }
 }

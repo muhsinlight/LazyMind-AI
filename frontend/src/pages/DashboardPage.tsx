@@ -3,6 +3,7 @@ import { ScoreGauge } from '@/features/dashboard/components/ScoreGauge';
 import { HourlyChart } from '@/features/dashboard/components/HourlyChart';
 import { CategoryChart } from '@/features/dashboard/components/CategoryChart';
 import { LiveTracker } from '@/features/dashboard/components/LiveTracker';
+import { TodayGoalsProgress } from '@/features/dashboard/components/TodayGoalsProgress';
 import { useTodayScore, useTodayActivities } from '@/features/dashboard/hooks/useDashboard';
 import { useAuthStore } from '@/features/auth/store/authStore';
 
@@ -25,7 +26,7 @@ export default function DashboardPage() {
     <DashboardLayout>
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-          {greeting}, {user?.name?.split(' ')[0] || 'User'} 👋
+          {greeting}, {user?.name?.split(' ')[0] || 'there'}
         </h2>
         <p className="text-charcoal-300 text-sm mt-1">
           Let's take a look at your productivity today
@@ -52,11 +53,17 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-      <div className="mt-6">
-        <CategoryChart
-          activities={activities ?? []}
-          isLoading={activitiesLoading}
-        />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <div className="lg:col-span-2">
+          <CategoryChart
+            activities={activities ?? []}
+            isLoading={activitiesLoading}
+          />
+        </div>
+        <div className="lg:col-span-1">
+          <TodayGoalsProgress />
+        </div>
       </div>
     </DashboardLayout>
   );

@@ -6,7 +6,7 @@ import { DRIZZLE_DB } from '../../../drizzle/drizzle.module.js';
 import * as schema from '../../../drizzle/schema.js';
 import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { AuthException, ErrorCode } from '../../../common/index.js';
+import { AppException } from '../../../common/index.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -27,10 +27,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     if (!user) {
-      throw new AuthException(
-        ErrorCode.AUTH_TOKEN_INVALID,
+      throw new AppException(
         'No valid user found for this token',
         HttpStatus.UNAUTHORIZED,
+        'token_invalid',
       );
     }
 

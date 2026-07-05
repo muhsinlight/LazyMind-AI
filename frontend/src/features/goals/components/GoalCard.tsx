@@ -9,11 +9,26 @@ interface GoalCardProps {
 export function GoalCard({ goal }: GoalCardProps) {
   const deleteMutation = useDeleteGoal();
 
-  const typeLabel = goal.goalType === 'focus' ? 'Focus' : 'Limit';
-  const typeColor =
-    goal.goalType === 'focus'
-      ? 'bg-sage-100 text-sage-600'
-      : 'bg-terra-100 text-terra-600';
+  const isFocus = goal.goalType === 'focus';
+  const typeLabel = isFocus ? 'Focus' : 'Limit';
+  const typeColor = isFocus
+    ? 'bg-sage-100 text-sage-600'
+    : 'bg-terra-100 text-terra-600';
+
+  const progress = goal.progress || 0;
+  const target = goal.targetValue;
+  const percentage = Math.min(100, Math.round((progress / target) * 100));
+
+  const isLimitExceeded = !isFocus && progress > target;
+  const isFocusAchieved = isFocus && progress >= target;
+
+  const barColor = isFocus
+    ? isFocusAchieved
+      ? 'bg-sage-500'
+      : 'bg-mblue-500'
+    : isLimitExceeded
+      ? 'bg-red-500'
+      : 'bg-sage-500';
 
   return (
     <div className="glass-card p-5 group">
@@ -50,6 +65,34 @@ export function GoalCard({ goal }: GoalCardProps) {
         >
           <Trash2 className="w-4 h-4" />
         </button>
+      </div>
+
+      {/* Progress Section */}
+      <div className="mt-4 pt-3 border-t border-warm-200/50">
+        <div className="flex justify-between items-center text-xs mb-1">
+          <span className="text-charcoal-300 font-medium">
+            {progress} / {target} mins
+          </span>
+          <span className={`font-semibold ${isLimitExceeded ? 'text-red-500' : 'text-charcoal-400'}`}>
+            {percentage}%
+          </span>
+        </div>
+        <div className="w-full bg-warm-200 h-2 rounded-full overflow-hidden">
+          <div
+            className={`h-full transition-all duration-500 ${barColor}`}
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        {isLimitExceeded && (
+          <p className="text-xs text-red-500 mt-1 font-medium">
+            Limit exceeded by {progress - target} minutes!
+          </p>
+        )}
+        {isFocusAchieved && (
+          <p className="text-xs text-sage-600 mt-1 font-medium">
+            Focus goal achieved! 🎉
+          </p>
+        )}
       </div>
     </div>
   );

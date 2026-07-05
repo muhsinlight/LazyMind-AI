@@ -14,8 +14,8 @@ export async function registerApi(
   return response.data;
 }
 
-export async function forgotPasswordApi(email: string): Promise<{ message: string; code?: string }> {
-  const response = await api.post<{ message: string; code?: string }>('/auth/forgot-password', { email });
+export async function forgotPasswordApi(email: string): Promise<{ message: string }> {
+  const response = await api.post<{ message: string }>('/auth/forgot-password', { email });
   return response.data;
 }
 

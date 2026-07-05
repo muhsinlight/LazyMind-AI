@@ -10,7 +10,7 @@
     "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
     "build:backend": "pnpm -C backend build",
     "build:frontend": "pnpm -C frontend build",
-    "build:desktop": "pnpm -C desktop build",
+    "build:desktop": "echo 'No build step required for desktop'",
     "build": "pnpm run build:backend && pnpm run build:frontend && pnpm run build:desktop",
     "db:migrate": "pnpm -C backend db:migrate"
   },

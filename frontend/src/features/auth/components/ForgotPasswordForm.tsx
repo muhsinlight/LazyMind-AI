@@ -6,7 +6,7 @@ import { useForgotPassword } from '../hooks/useAuth';
 
 interface ForgotPasswordFormProps {
   onBackToLogin: () => void;
-  onCodeSent: (email: string, code?: string) => void;
+  onCodeSent: (email: string) => void;
 }
 
 export function ForgotPasswordForm({ onBackToLogin, onCodeSent }: ForgotPasswordFormProps) {
@@ -22,8 +22,8 @@ export function ForgotPasswordForm({ onBackToLogin, onCodeSent }: ForgotPassword
 
   const onSubmit = (data: ForgotPasswordInput) => {
     forgotMutation.mutate(data.email, {
-      onSuccess: (response) => {
-        onCodeSent(data.email, response.code);
+      onSuccess: () => {
+        onCodeSent(data.email);
       },
     });
   };
@@ -51,10 +51,10 @@ export function ForgotPasswordForm({ onBackToLogin, onCodeSent }: ForgotPassword
           </div>
         )}
 
-        {forgotMutation.isSuccess && forgotMutation.data?.code && (
+        {forgotMutation.isSuccess && (
           <div className="bg-sage-50 border border-sage-200 rounded-lg p-3 mb-6">
             <p className="text-sage-700 text-sm text-center">
-              Reset code sent! (Test Code: {forgotMutation.data.code})
+              Reset code generated. Check the server console in development.
             </p>
           </div>
         )}
@@ -69,7 +69,7 @@ export function ForgotPasswordForm({ onBackToLogin, onCodeSent }: ForgotPassword
               <input
                 id="forgot-email"
                 type="email"
-                placeholder="ornek@email.com"
+                placeholder="user@example.com"
                 className="w-full pl-10 pr-4 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 placeholder:text-charcoal-200 focus-ring transition-colors"
                 {...register('email')}
               />
