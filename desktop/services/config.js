@@ -1,48 +1,60 @@
 /**
  * Configuration Service
  * 
- * Loads application configuration from config.json.
+ * Loads application configuration from the .env file.
  * 
- * SECURITY NOTE: config.json now ONLY stores non-sensitive settings
- * (like apiUrl). User credentials and tokens are stored in the OS
- * credential vault via credential-store.js.
+ * SECURITY NOTE: User credentials and tokens are stored securely
+ * in the OS credential vault via credential-store.js. Only the 
+ * API_URL is stored in the local .env configuration file.
  */
 const fs = require('fs');
 const path = require('path');
 const { consoleLog } = require('./logger');
 
 const desktopPath = path.join(__dirname, '..');
-const configFilePath = path.join(desktopPath, 'config.json');
+const envFilePath = path.join(desktopPath, '.env');
 
 function loadConfig() {
-  if (!fs.existsSync(configFilePath)) {
-    consoleLog('❌ ERROR: config.json file not found! Please create it in the desktop directory.');
-    consoleLog('   Required format: { "apiUrl": "https://your-api-url.com" }');
+  if (!fs.existsSync(envFilePath)) {
+    consoleLog('❌ ERROR: .env file not found in the desktop directory!');
+    consoleLog('   Please create a .env file containing:');
+    consoleLog('   API_URL=http://localhost:3000/api');
     return null;
   }
-  try {
-    const config = JSON.parse(fs.readFileSync(configFilePath, 'utf8'));
 
-    if (!config.apiUrl) {
-      consoleLog('❌ ERROR: config.json must contain "apiUrl" field.');
+  try {
+    const envContent = fs.readFileSync(envFilePath, 'utf8');
+    const lines = envContent.split(/\r?\n/);
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      // Skip empty lines or comments
+      if (!trimmed || trimmed.startsWith('#')) continue;
+
+      const delimiterIndex = trimmed.indexOf('=');
+      if (delimiterIndex === -1) continue;
+
+      const key = trimmed.substring(0, delimiterIndex).trim();
+      let value = trimmed.substring(delimiterIndex + 1).trim();
+
+      // Remove single or double quotes around values
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+
+      process.env[key] = value;
+    }
+
+    const apiUrl = process.env.API_URL || process.env.APIURL;
+
+    if (!apiUrl) {
+      consoleLog('❌ ERROR: .env must contain "API_URL" field.');
       return null;
     }
 
-    // Warn if legacy plaintext credentials are still present
-    if (config.email || config.password) {
-      consoleLog('');
-      consoleLog('╔══════════════════════════════════════════════════════════╗');
-      consoleLog('║  ⚠️  SECURITY WARNING                                    ║');
-      consoleLog('║  Plaintext email/password detected in config.json!       ║');
-      consoleLog('║  These fields are no longer used and should be REMOVED.  ║');
-      consoleLog('║  Credentials are now securely stored in the OS vault.    ║');
-      consoleLog('╚══════════════════════════════════════════════════════════╝');
-      consoleLog('');
-    }
-
-    return { apiUrl: config.apiUrl };
+    return { apiUrl };
   } catch (err) {
-    consoleLog(`❌ ERROR: Failed to parse config.json: ${err.message}`);
+    consoleLog(`❌ ERROR: Failed to parse .env: ${err.message}`);
     return null;
   }
 }

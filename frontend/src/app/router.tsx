@@ -7,16 +7,6 @@ const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
 const GoalsPage = lazy(() => import('@/pages/GoalsPage'));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
-function PageLoader() {
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-warm-100">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-3 border-terra-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-charcoal-300 text-sm font-display">Loading...</p>
-      </div>
-    </div>
-  );
-}
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   if (!isAuthenticated) return <Navigate to="/login" replace />;
@@ -26,6 +16,16 @@ function GuestRoute({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   if (isAuthenticated) return <Navigate to="/" replace />;
   return <>{children}</>;
+}
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-warm-100">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 border-3 border-terra-400 border-t-transparent rounded-full animate-spin" />
+        <p className="text-charcoal-300 text-sm font-display">Loading...</p>
+      </div>
+    </div>
+  );
 }
 
 export function AppRouter() {

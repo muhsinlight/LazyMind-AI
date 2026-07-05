@@ -48,13 +48,11 @@ pnpm install
 ```
 
 ### 2. İstemci Yapılandırması
-Masaüstü takip istemcisinin, kurduğunuz backend API sunucusuna bağlanabilmesi için [desktop/config.json](file:///c:/Users/Takuma/Desktop/LazyMind%20AI/desktop/config.json) dosyasını düzenleyin:
-```json
-{
-  "apiUrl": "http://<SUNUCU_IP_VEYA_ALAN_ADI>:<PORT>/api"
-}
+Masaüstü takip istemcisinin, kurduğunuz backend API sunucusuna bağlanabilmesi için [desktop/.env](file:///c:/Users/Takuma/Desktop/LazyMind%20AI/desktop/.env) dosyasını düzenleyin:
+```env
+API_URL=http://<SUNUCU_IP_VEYA_ALAN_ADI>:<PORT>/api
 ```
-*(Örneğin yerel çalışma için: `http://localhost:3000/api`)*
+*(Örneğin yerel çalışma için: `API_URL=http://localhost:3000/api`)*
 
 ---
 

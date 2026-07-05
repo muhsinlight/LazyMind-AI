@@ -5,8 +5,8 @@ node_modules/
 package.json
 package-lock.json
 
-# Config file containing credentials
-config.json
+# Config and secrets
+.env
 
 # Logs
 *.log

@@ -6,6 +6,13 @@ import { LiveTracker } from '@/features/dashboard/components/LiveTracker';
 import { useTodayScore, useTodayActivities } from '@/features/dashboard/hooks/useDashboard';
 import { useAuthStore } from '@/features/auth/store/authStore';
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
   const { data: score, isLoading: scoreLoading } = useTodayScore();
@@ -53,11 +60,4 @@ export default function DashboardPage() {
       </div>
     </DashboardLayout>
   );
-}
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
 }
