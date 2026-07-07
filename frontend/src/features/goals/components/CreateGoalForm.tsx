@@ -48,8 +48,8 @@ export function CreateGoalForm({ onClose }: CreateGoalFormProps) {
             className="w-full px-3 py-2.5 bg-warm-50 border border-warm-300 rounded-lg text-sm text-charcoal-500 focus-ring"
             {...register('goalType')}
           >
-            <option value="focus">🌿 Focus (at least X minutes)</option>
-            <option value="limit">⏱️ Limit (at most X minutes)</option>
+            <option value="focus">Focus (at least X minutes)</option>
+            <option value="limit">Limit (at most X minutes)</option>
           </select>
           {errors.goalType && (
             <p className="text-red-500 text-xs mt-1">

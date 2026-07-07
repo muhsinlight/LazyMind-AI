@@ -26,7 +26,7 @@ async function setCredential(key, value) {
   try {
     await keytar.setPassword(SERVICE_NAME, key, value);
   } catch (err) {
-    consoleLog(`⚠️ Failed to store credential [${key}]: ${err.message}`);
+    consoleLog(`[warn] Failed to store credential [${key}]: ${err.message}`);
   }
 }
 
@@ -39,7 +39,7 @@ async function getCredential(key) {
   try {
     return await keytar.getPassword(SERVICE_NAME, key);
   } catch (err) {
-    consoleLog(`⚠️ Failed to retrieve credential [${key}]: ${err.message}`);
+    consoleLog(`[warn] Failed to retrieve credential [${key}]: ${err.message}`);
     return null;
   }
 }
@@ -99,7 +99,7 @@ async function clearAllCredentials() {
   await deleteCredential(KEYS.ACCESS_TOKEN);
   await deleteCredential(KEYS.REFRESH_TOKEN);
   await deleteCredential(KEYS.USER_EMAIL);
-  consoleLog('🔐 All stored credentials cleared from OS vault.');
+  consoleLog('[auth] All stored credentials cleared from OS vault.');
 }
 
 /**

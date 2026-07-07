@@ -1,12 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriesService } from './categories.service.js';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
-import { GeminiService } from '../../common/index.js';
 
 describe('CategoriesService', () => {
   let service: CategoriesService;
   let dbMock: any;
-  let geminiMock: any;
 
   beforeEach(async () => {
     dbMock = {
@@ -22,20 +20,12 @@ describe('CategoriesService', () => {
       },
     };
 
-    geminiMock = {
-      categorizeApp: jest.fn(),
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CategoriesService,
         {
           provide: DRIZZLE_DB,
           useValue: dbMock,
-        },
-        {
-          provide: GeminiService,
-          useValue: geminiMock,
         },
       ],
     }).compile();

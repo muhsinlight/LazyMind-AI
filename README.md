@@ -134,10 +134,9 @@ Errors return `{ success: false, message, error: { code, details? } }`.
 ## Known limitations
 
 - **Windows only** for the desktop tracker
-- **Goals** are stored but progress is not shown on the dashboard yet
 - **Password reset** logs the code to the server console (dev stub, no email)
 - **Daily rollups** write summary rows; reports still read raw activities
-- **Gemini** is used for unknown app categories and report text (requires `GEMINI_API_KEY`)
+- **Gemini** is used for report text only (requires `GEMINI_API_KEY`); app categories use local keyword rules
 
 ---
 

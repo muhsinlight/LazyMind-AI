@@ -40,7 +40,7 @@ const db = drizzle(pool);
 async function run() {
   console.log('Running migrations...');
   await migrate(db, { migrationsFolder: './drizzle' });
-  console.log('🎉 Migrations completed successfully!');
+  console.log('Migrations completed successfully.');
   await pool.end();
 }
 

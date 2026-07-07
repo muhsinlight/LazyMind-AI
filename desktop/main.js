@@ -26,7 +26,7 @@ async function bootstrap() {
   // --- Step 1: Load config (apiUrl only) ---
   const config = loadConfig();
   if (!config) {
-    consoleLog('❌ App terminated due to configuration error.');
+    consoleLog('[error] App terminated due to configuration error.');
     process.exit(1);
     return;
   }
@@ -36,13 +36,13 @@ async function bootstrap() {
 
   const hasSession = await credentialStore.hasStoredSession();
   if (hasSession) {
-    consoleLog('🔐 Found stored session in OS credential vault. Validating...');
+    consoleLog('[auth] Found stored session in OS credential vault. Validating...');
     authenticated = await auth.initFromCredentialStore(config.apiUrl);
   }
 
   // --- Step 3: If no valid session, launch login wizard ---
   if (!authenticated) {
-    consoleLog('🔐 No valid session found. Starting login wizard...');
+    consoleLog('[auth] No valid session found. Starting login wizard...');
     const loginResult = await runLoginWizard(config.apiUrl);
     if (loginResult.success) {
       auth.setAccessToken(loginResult.accessToken);
@@ -52,7 +52,7 @@ async function bootstrap() {
   }
 
   if (!authenticated) {
-    consoleLog('⚠️ Starting in Offline Buffer mode. Will attempt login on next sync.');
+    consoleLog('[warn] Starting in offline buffer mode. Will attempt login on next sync.');
     auth.setAccessToken('offline');
   }
 
@@ -80,13 +80,13 @@ process.on('SIGTERM', shutdown);
 function shutdown() {
   if (isQuitting) return;
   isQuitting = true;
-  consoleLog('🛑 Shutting down LazyMind Tracker Daemon...');
+  consoleLog('Shutting down LazyMind Tracker Daemon...');
 
   stopPowerShellWatcher();
   stopEngine();
   stopSyncScheduler();
 
-  consoleLog('👋 Tracker terminated.');
+  consoleLog('Tracker terminated.');
   process.exit(0);
 }
 

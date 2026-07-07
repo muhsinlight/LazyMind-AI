@@ -57,7 +57,7 @@ export default function ProfilePage() {
     <DashboardLayout>
       <div className="mb-8">
         <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-          Profile Settings ⚙️
+          Profile Settings
         </h2>
         <p className="text-charcoal-300 text-sm mt-1">
           Manage account info and update password

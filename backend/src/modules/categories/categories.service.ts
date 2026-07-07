@@ -9,18 +9,16 @@ import {
   UpdateCategoryRuleDto,
   CategoryRuleResponseDto,
 } from './dto/index.js';
-import { AppException, GeminiService } from '../../common/index.js';
+import { AppException } from '../../common/index.js';
 
 @Injectable()
 export class CategoriesService {
   private readonly logger = new Logger(CategoriesService.name);
   private rulesCache: (typeof schema.categoryRules.$inferSelect)[] | null = null;
-  private pendingCategorizations = new Map<string, Promise<string | null>>();
 
   constructor(
     @Inject(DRIZZLE_DB) private readonly db: NodePgDatabase<typeof schema>,
-    private readonly geminiService: GeminiService,
-  ) { }
+  ) {}
 
   async create(dto: CreateCategoryRuleDto) {
     const existing = await this.db.query.categoryRules.findFirst({

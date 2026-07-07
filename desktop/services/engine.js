@@ -16,11 +16,11 @@ function handleWatcherData(data) {
   if (data.isIdle !== undefined) {
     if (data.isIdle && !isIdle) {
       isIdle = true;
-      consoleLog(`💤 User is Idle. Freezing tracking.`);
+      consoleLog('[idle] User idle, freezing tracking.');
       commitSession(null);
     } else if (!data.isIdle && isIdle) {
       isIdle = false;
-      consoleLog('🚶 User returned. Resuming tracking.');
+      consoleLog('[idle] User active, resuming tracking.');
     }
   }
 
@@ -53,7 +53,7 @@ function commitSession(session) {
   if (currentSession) {
     const duration = Math.round((now - currentSession.startTime) / 1000);
     if (duration >= 1) {
-      consoleLog(`📊 Logged: ${currentSession.appName} ("${currentSession.windowTitle}") -> ${duration} seconds`);
+      consoleLog(`[tracker] Logged: ${currentSession.appName} ("${currentSession.windowTitle}") -> ${duration} seconds`);
       appendToBuffer({
         appName: currentSession.appName,
         windowTitle: currentSession.windowTitle,
@@ -81,11 +81,11 @@ async function sendLiveUpdate(appName, windowTitle) {
   const config = loadConfig();
   const token = auth.getAccessToken();
   if (!config || !token || token === 'offline') {
-    consoleLog(`⚠️ Skip Live Update: Unauthorized or offline. Token state: ${token ? 'present' : 'none'}`);
+    consoleLog(`[warn] Skip live update: unauthorized or offline. Token state: ${token ? 'present' : 'none'}`);
     return;
   }
 
-  consoleLog(`📡 Sending live status update: ${appName} ("${windowTitle}")...`);
+  consoleLog(`[sync] Sending live status update: ${appName} ("${windowTitle}")...`);
   try {
     await axios.post(`${config.apiUrl}/activities/live`, {
       appName,
@@ -97,12 +97,12 @@ async function sendLiveUpdate(appName, windowTitle) {
       },
       timeout: 3000
     });
-    consoleLog(`✅ Live status updated successfully.`);
+    consoleLog('[ok] Live status updated successfully.');
   } catch (err) {
     const errorDetail = err.response && err.response.data && err.response.data.message
       ? err.response.data.message
       : err.message;
-    consoleLog(`❌ Live status update failed: ${errorDetail}`);
+    consoleLog(`[error] Live status update failed: ${errorDetail}`);
   }
 }
 

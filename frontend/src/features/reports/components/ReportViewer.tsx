@@ -183,8 +183,8 @@ export function ReportViewer({ report }: ReportViewerProps) {
               {/* Category Pie Chart */}
               {data.categoryBreakdown && data.categoryBreakdown.length > 0 && (
                 <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
-                  <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                    <span>📊</span> Category Breakdown (Minutes)
+                  <h4 className="text-sm font-semibold text-charcoal-400 mb-4">
+                    Category Breakdown (Minutes)
                   </h4>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -234,8 +234,8 @@ export function ReportViewer({ report }: ReportViewerProps) {
               {/* Trend Line Chart */}
               {data.trendData && data.trendData.length > 0 && (
                 <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
-                  <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                    <span>📈</span> Productivity Trend (Minutes)
+                  <h4 className="text-sm font-semibold text-charcoal-400 mb-4">
+                    Productivity Trend (Minutes)
                   </h4>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -283,8 +283,8 @@ export function ReportViewer({ report }: ReportViewerProps) {
           {/* App Breakdown progress-bars */}
           {data.appBreakdown && data.appBreakdown.length > 0 && (
             <div className="bg-warm-50/50 border border-warm-200/60 rounded-2xl p-5">
-              <h4 className="text-sm font-semibold text-charcoal-400 mb-4 flex items-center gap-2">
-                <span>💻</span> Most Used Applications (Report Period)
+              <h4 className="text-sm font-semibold text-charcoal-400 mb-4">
+                Most Used Applications (Report Period)
               </h4>
               <div className="space-y-4">
                 {data.appBreakdown.map((app, index) => {

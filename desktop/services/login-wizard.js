@@ -47,7 +47,7 @@ function prompt(rl, question) {
 async function runLoginWizard(apiUrl) {
   consoleLog('');
   consoleLog('╔═══════════════════════════════════════════════╗');
-  consoleLog('║         🧠 LazyMind AI - First Time Setup     ║');
+  consoleLog('║         LazyMind - First Time Setup           ║');
   consoleLog('║                                               ║');
   consoleLog('║  Your credentials will be stored securely in  ║');
   consoleLog('║  the OS credential vault (never on disk).     ║');
@@ -57,23 +57,23 @@ async function runLoginWizard(apiUrl) {
   const rl = createReadlineInterface();
 
   try {
-    const email = await prompt(rl, '📧 Enter your email: ');
+    const email = await prompt(rl, 'Email: ');
     if (!email) {
-      consoleLog('❌ Email cannot be empty.');
+      consoleLog('[error] Email cannot be empty.');
       rl.close();
       return { success: false };
     }
 
-    const password = await prompt(rl, '🔑 Enter your password: ');
+    const password = await prompt(rl, 'Password: ');
     if (!password) {
-      consoleLog('❌ Password cannot be empty.');
+      consoleLog('[error] Password cannot be empty.');
       rl.close();
       return { success: false };
     }
 
     rl.close();
 
-    consoleLog(`\n🔄 Authenticating ${email} against ${apiUrl}...`);
+    consoleLog(`\n[auth] Authenticating ${email} against ${apiUrl}...`);
 
     const res = await axios.post(`${apiUrl}/auth/login`, { email, password });
     const payload = res.data && res.data.success ? res.data.data : res.data;
@@ -83,8 +83,8 @@ async function runLoginWizard(apiUrl) {
       await credentialStore.storeTokens(payload.accessToken, payload.refreshToken);
       await credentialStore.storeUserEmail(email);
 
-      consoleLog(`✅ Logged in successfully as ${payload.user.name}`);
-      consoleLog('🔐 Tokens stored securely in OS credential vault.');
+      consoleLog(`[ok] Logged in successfully as ${payload.user.name}`);
+      consoleLog('[auth] Tokens stored securely in OS credential vault.');
       consoleLog('   (You will NOT need to enter your password again.)\n');
 
       return {
@@ -94,7 +94,7 @@ async function runLoginWizard(apiUrl) {
       };
     }
 
-    consoleLog('❌ Login failed: Invalid response from server.');
+    consoleLog('[error] Login failed: Invalid response from server.');
     return { success: false };
   } catch (err) {
     const rlRef = rl;
@@ -103,7 +103,7 @@ async function runLoginWizard(apiUrl) {
     const errorMsg = err.response && err.response.data && err.response.data.message
       ? err.response.data.message
       : err.message;
-    consoleLog(`❌ Login failed: ${errorMsg}`);
+    consoleLog(`[error] Login failed: ${errorMsg}`);
     return { success: false };
   }
 }

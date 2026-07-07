@@ -14,7 +14,7 @@ export default function GoalsPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-display font-semibold text-charcoal-500">
-            My Goals 🎯
+            My Goals
           </h2>
           <p className="text-charcoal-300 text-sm mt-1">
             Manage focus and limit targets

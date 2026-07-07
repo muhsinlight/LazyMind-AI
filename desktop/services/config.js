@@ -16,7 +16,7 @@ const envFilePath = path.join(desktopPath, '.env');
 
 function loadConfig() {
   if (!fs.existsSync(envFilePath)) {
-    consoleLog('❌ ERROR: .env file not found in the desktop directory!');
+    consoleLog('[error] .env file not found in the desktop directory!');
     consoleLog('   Please create a .env file containing:');
     consoleLog('   API_URL=http://localhost:3000/api');
     return null;
@@ -48,13 +48,13 @@ function loadConfig() {
     const apiUrl = process.env.API_URL || process.env.APIURL;
 
     if (!apiUrl) {
-      consoleLog('❌ ERROR: .env must contain "API_URL" field.');
+      consoleLog('[error] .env must contain "API_URL" field.');
       return null;
     }
 
     return { apiUrl };
   } catch (err) {
-    consoleLog(`❌ ERROR: Failed to parse .env: ${err.message}`);
+    consoleLog(`[error] Failed to parse .env: ${err.message}`);
     return null;
   }
 }

@@ -6,9 +6,9 @@ import { useReports, useGenerateReport } from '@/features/reports/hooks/useRepor
 import type { Report } from '@/shared/types';
 
 const reportTypes = [
-  { value: 'daily', label: '📅 Daily', description: "Today's summary" },
-  { value: 'weekly', label: '📊 Weekly', description: 'Last 7 days analysis' },
-  { value: 'monthly', label: '📈 Monthly', description: 'Last 30 days report' },
+  { value: 'daily', label: 'Daily', description: "Today's summary" },
+  { value: 'weekly', label: 'Weekly', description: 'Last 7 days analysis' },
+  { value: 'monthly', label: 'Monthly', description: 'Last 30 days report' },
 ] as const;
 
 export default function ReportsPage() {

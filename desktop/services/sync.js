@@ -15,7 +15,7 @@ async function runSync(config) {
   
   const token = auth.getAccessToken();
   if (!token) {
-    consoleLog('⚠️ Sync deferred: Unauthorized.');
+    consoleLog('[warn] Sync deferred: unauthorized.');
     return;
   }
 
@@ -71,7 +71,7 @@ async function runSync(config) {
       });
     } catch (err) {
       if (err.response && err.response.status === 401) {
-        consoleLog('🔑 Access token expired. Attempting token refresh...');
+        consoleLog('[auth] Access token expired. Attempting token refresh...');
         const refreshedTokens = await auth.attemptTokenRefresh(config.apiUrl);
         if (refreshedTokens) {
           tokenToUse = refreshedTokens.accessToken;
@@ -91,7 +91,7 @@ async function runSync(config) {
             break;
           }
         } else {
-          consoleLog('❌ Refresh token expired. Attempting full re-login...');
+          consoleLog('[error] Refresh token expired. Attempting full re-login...');
           const reloginSuccess = await auth.reLogin(config.apiUrl);
           if (reloginSuccess) {
             tokenToUse = auth.getAccessToken();
@@ -116,7 +116,7 @@ async function runSync(config) {
           }
         }
       } else {
-        consoleLog(`⚠️ Sync request failed: ${err.message}`);
+        consoleLog(`[warn] Sync request failed: ${err.message}`);
         success = false;
         break;
       }
@@ -127,14 +127,14 @@ async function runSync(config) {
     try {
       fs.unlinkSync(sendingPath);
       syncFailCount = 0;
-      consoleLog(`🔄 Synced: Sent ${activities.length} activities successfully.`);
+      consoleLog(`[sync] Sent ${activities.length} activities successfully.`);
       
       // Restore standard sync interval if we recovered from backoff
       clearInterval(syncInterval);
       syncInterval = setInterval(() => runSync(config), SYNC_INTERVAL_MS);
     } catch (err) {}
   } else {
-    consoleLog(`⚠️ Sync failed. Activities buffered locally. (${activities.length} total)`);
+    consoleLog(`[warn] Sync failed. Activities buffered locally. (${activities.length} total)`);
     mergeBufferBack();
     syncFailCount++;
     const backoffSecs = Math.min(300, 30 * Math.pow(2, syncFailCount - 1));

@@ -10,7 +10,7 @@ function writeBufferAtomically(data) {
     fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf8');
     fs.renameSync(tempPath, bufferFilePath);
   } catch (err) {
-    consoleLog(`⚠️ Buffer write error: ${err.message}`);
+    consoleLog(`[warn] Buffer write error: ${err.message}`);
   }
 }
 

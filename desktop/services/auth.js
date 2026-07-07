@@ -39,11 +39,11 @@ async function initFromCredentialStore(apiUrl) {
         headers: { Authorization: `Bearer ${accessToken}` },
         timeout: 5000,
       });
-      consoleLog('✅ Session restored from OS credential vault.');
+      consoleLog('[ok] Session restored from OS credential vault.');
       return true;
     } catch (err) {
       // Access token expired, try refresh
-      consoleLog('🔑 Stored access token expired. Attempting refresh...');
+      consoleLog('[auth] Stored access token expired. Attempting refresh...');
     }
   }
 
@@ -52,13 +52,13 @@ async function initFromCredentialStore(apiUrl) {
     refreshToken = stored.refreshToken;
     const refreshed = await attemptTokenRefresh(apiUrl);
     if (refreshed) {
-      consoleLog('✅ Session restored via token refresh.');
+      consoleLog('[ok] Session restored via token refresh.');
       return true;
     }
   }
 
   // All stored tokens are invalid - user needs to re-login
-  consoleLog('⚠️ Stored session expired. Re-authentication required.');
+  consoleLog('[warn] Stored session expired. Re-authentication required.');
   await credentialStore.clearAllCredentials();
   accessToken = null;
   refreshToken = null;
@@ -104,7 +104,7 @@ async function attemptTokenRefresh(apiUrl) {
  */
 async function reLogin(apiUrl) {
   const { runLoginWizard } = require('./login-wizard');
-  consoleLog('🔑 Session expired. Starting re-authentication...');
+  consoleLog('[auth] Session expired. Starting re-authentication...');
   const result = await runLoginWizard(apiUrl);
   if (result.success) {
     accessToken = result.accessToken;

@@ -12,7 +12,7 @@ function startPowerShellWatcher(onData, onRestartNeeded) {
   if (powershellProcess) return;
 
   const psScriptPath = path.join(desktopPath, 'tracker.ps1');
-  consoleLog(`🚀 Launching active window watcher subprocess...`);
+  consoleLog('[tracker] Launching active window watcher subprocess...');
 
   powershellProcess = spawn('powershell.exe', [
     '-NoProfile',
@@ -35,13 +35,13 @@ function startPowerShellWatcher(onData, onRestartNeeded) {
   });
 
   powershellProcess.stderr.on('data', (data) => {
-    consoleLog(`⚠️ Watcher Stderr: ${data.toString().trim()}`);
+    consoleLog(`[warn] Watcher stderr: ${data.toString().trim()}`);
   });
 
   powershellProcess.on('close', (code) => {
     powershellProcess = null;
     if (!isQuitting) {
-      consoleLog('⚠️ Watcher subprocess closed unexpectedly. Restarting in 5s...');
+      consoleLog('[warn] Watcher subprocess closed unexpectedly. Restarting in 5s...');
       setTimeout(onRestartNeeded, 5000);
     }
   });

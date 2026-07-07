@@ -90,7 +90,7 @@ export function GoalCard({ goal }: GoalCardProps) {
         )}
         {isFocusAchieved && (
           <p className="text-xs text-sage-600 mt-1 font-medium">
-            Focus goal achieved! 🎉
+            Focus goal achieved.
           </p>
         )}
       </div>
