@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Set up pnpm
+        run: corepack enable && corepack prepare pnpm@10.30.3 --activate
+      - name: Install native keytar build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+      - name: Install locked workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build workspace
+        run: pnpm run build
+      - name: Run backend unit tests
+        run: pnpm -C backend test --runInBand
+      - name: Check frontend lint
+        run: pnpm -C frontend run lint
+      - name: Check desktop JavaScript syntax
+        run: git ls-files -z -- 'desktop/*.js' 'desktop/**/*.js' | xargs -0 -r -n 1 node --check
