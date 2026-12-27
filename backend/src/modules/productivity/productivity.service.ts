@@ -2,7 +2,7 @@ import { Injectable, HttpStatus, Inject, Logger } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, and, gte, lte, desc, sql } from 'drizzle-orm';
+import { eq, and, gte, lt, lte, desc, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ScoreResponseDto } from './dto/index.js';
 import { AppException } from '../../common/index.js';
@@ -22,7 +22,8 @@ export class ProductivityService {
       targetDate.getMonth(),
       targetDate.getDate(),
     );
-    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
 
     const activities = await this.db
       .select()
@@ -31,7 +32,7 @@ export class ProductivityService {
         and(
           eq(schema.activities.userId, userId),
           gte(schema.activities.startTime, dayStart),
-          lte(schema.activities.startTime, dayEnd),
+          lt(schema.activities.startTime, dayEnd),
         ),
       );
 
@@ -97,7 +98,7 @@ export class ProductivityService {
       where: and(
         eq(schema.productivityScores.userId, userId),
         gte(schema.productivityScores.date, dayStart),
-        lte(schema.productivityScores.date, dayEnd),
+        lt(schema.productivityScores.date, dayEnd),
       ),
     });
 
@@ -147,13 +148,14 @@ export class ProductivityService {
   async getToday(userId: string) {
     const now = new Date();
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
 
     const score = await this.db.query.productivityScores.findFirst({
       where: and(
         eq(schema.productivityScores.userId, userId),
         gte(schema.productivityScores.date, dayStart),
-        lte(schema.productivityScores.date, dayEnd),
+        lt(schema.productivityScores.date, dayEnd),
       ),
     });
 

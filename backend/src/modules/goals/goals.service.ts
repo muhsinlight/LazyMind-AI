@@ -2,7 +2,7 @@ import { Injectable, HttpStatus, Inject } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { DRIZZLE_DB } from '../../drizzle/drizzle.module.js';
 import * as schema from '../../drizzle/schema.js';
-import { eq, and, gte, lte } from 'drizzle-orm';
+import { eq, and, gte, lt } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { CreateGoalDto, UpdateGoalDto, GoalResponseDto } from './dto/index.js';
 import { AppException } from '../../common/index.js';
@@ -18,7 +18,8 @@ export class GoalsService {
 
     const now = new Date();
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
 
     const todayActivities = await this.db
       .select({
@@ -31,7 +32,7 @@ export class GoalsService {
         and(
           eq(schema.activities.userId, userId),
           gte(schema.activities.startTime, dayStart),
-          lte(schema.activities.startTime, dayEnd),
+          lt(schema.activities.startTime, dayEnd),
         ),
       );
 
